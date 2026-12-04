@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EMA Smoothing Options</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE work: a side-by-side tuning sheet for one product decision
+   IDEA the app's own dashboard card, repeated once per smoothing method on the same weigh-ins
+   PICTURE four small-multiple trend charts with a shared scale, true trend dashed underneath
+   COLOUR the app's warm off-white, its orange accent for the trend line, grey dots and ink
+   TYPE Barlow Condensed headings + Inter body, as in the app
+   LAYOUT finding and scenario chips on top, 2x2 charts, then the averaged scorecard; one column on phones */
+:root{color-scheme:light dark;--bg:light-dark(#fbf9f6,#15171c);--surface:light-dark(#f4f0eb,#1e212a);--border:light-dark(#e5dfd7,#2f333e);--text:light-dark(#4b4e57,#a2a5af);--h:light-dark(#1c1e24,#f4f2ef);--muted:light-dark(#76777f,#8b8e98);--accent:light-dark(#e85a2c,#ff6f43);--soft:light-dark(#fbe6dc,#3a2419);--dot:light-dark(#c9c3bb,#4a4f5c);--good:light-dark(#2f7d4f,#5cc48a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:'Barlow Condensed',system-ui,sans-serif;color:var(--h);letter-spacing:-.01em;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,48px);text-wrap:balance;max-width:22ch}
+h2{font-size:28px;margin-bottom:12px}
+h3{font-size:22px}
+.lead{max-width:68ch;margin:14px 0 0;font-size:17px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:22px}
+.chip{font:500 16px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--h);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ghost{background:transparent}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--muted);margin-top:14px}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:18px;height:0;border-top:2px solid var(--accent)}
+.sw.true{border-top:2px dashed var(--h);opacity:.6}
+.sw.dot{width:8px;height:8px;border:0;border-radius:50%;background:var(--dot)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:16px 16px 12px}
+.card.pick{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.head{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.tag{font-size:13px;font-weight:600;color:var(--accent);background:var(--soft);border-radius:999px;padding:2px 10px;white-space:nowrap}
+.desc{font-size:14px;color:var(--muted);margin:2px 0 6px}
+.fig{position:relative;height:230px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+svg text{font:12px Inter,sans-serif;fill:var(--muted)}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:6px 9px;font-size:13px;line-height:1.4;color:var(--h);white-space:nowrap;opacity:0;transition:opacity .12s}
+.stats{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin-top:6px}
+.stats b{font-family:'Barlow Condensed',sans-serif;font-size:20px;color:var(--h);font-weight:700}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 10px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{font-weight:600;color:var(--h);vertical-align:bottom}
+tr.grp td{font-family:'Barlow Condensed',sans-serif;font-size:19px;color:var(--h);padding-top:18px;text-align:left}
+td.best{color:var(--good);font-weight:600}
+.note{font-size:14px;color:var(--muted);max-width:70ch}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:start}
+.verdict p{margin:0 0 12px}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1080px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:7px 5px}}
+@media(prefers-reduced-motion:reduce){.tip{transition:none}}
+</style>
+</head>
+<body>
+<section class="band">
+  <h1>A damped-trend EMA keeps the old smoothness without the 2 lb lag</h1>
+  <p class="lead">The same weigh-ins, smoothed four ways. The dashed line is the true underlying trend (we know it because the data is simulated), so you can see how far each line trails it and how much it wobbles. Pick a scenario and re-roll the noise to check the pattern isn't a lucky draw.</p>
+  <div class="bar" role="group" aria-label="Scenario" id="scen"></div>
+  <div class="key"><span><i class="sw dot"></i>Logged weight</span><span><i class="sw"></i>Smoothed line</span><span><i class="sw true"></i>True trend</span><span>Simulated data · hover or drag a chart to read values</span></div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section class="band">
+  <div class="two">
+    <div>
+      <h2>Averaged over 400 random draws</h2>
+      <div class="scroll"><table id="tbl"><thead><tr><th>Method</th><th>Behind at end</th><th>Typical error</th><th>Wobble</th><th>Plateau dip</th></tr></thead><tbody></tbody></table></div>
+      <p class="note">Behind the trend: average gap between the line and the true trend on the final day (positive = line reads heavier than you are). Typical error: root-mean-square gap from day 20 on. Wobble: day-to-day jitter of the line once the trend is removed, in lb; lower looks smoother. Plateau dip: in the cut-then-maintain scenario, the deepest the line drops under your real (flat) weight after the cut ends. Best value per scenario in green.</p>
+    </div>
+    <div class="verdict">
+      <h2>What I'd ship</h2>
+      <p><strong>The damped-trend EMA.</strong> It wobbles as little as the old EMA, the smoothness you liked, but on a steady cut it trails by about 0.6 lb, level with the 7d avg, instead of 2 lb. It also has the lowest typical error in every scenario.</p>
+      <p>It learns your current rate of loss and projects the line forward by that rate, which is what cancels the lag. "Damped" means that projection fades over a few weeks, so when a cut ends the line levels off rather than diving past your real weight. The undamped version overshot by about 1.4 lb and was still wrong a month later.</p>
+      <p>The cost: after a cut ends it can dip about 0.7 lb under your real weight for a week or two, about the same as the 7d avg does from noise alone. It is also harder to explain in one line in Settings.</p>
+      <p>The plain 0.2/day EMA now on the branch fixes the lag but looks as jumpy as the 7d avg, which is the opposite of what you wanted.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+const START = Date.UTC(2026, 6, 5)
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
+const fmtDay = d => { const t = new Date(START + d * 864e5); return MON[t.getUTCMonth()] + ' ' + t.getUTCDate() }
+const rate = -1.3 / 7
+
+const SCEN = [
+  { id: 'steady', label: 'Steady cut', days: 75, truth: d => 228 + rate * d },
+  { id: 'plateau', label: 'Cut, then maintain', days: 95, truth: d => 228 + rate * Math.min(d, 60) },
+  { id: 'messy', label: 'Gap + salty days', days: 80, truth: d => 228 + rate * d, gap: [38, 48], spikes: { 22: 3.5, 61: 4 } },
+]
+
+// Each method maps [{d, v}] ascending to smoothed values. All decay per calendar day except "old".
+const ema = a0 => p => { let y, pd; return p.map((q, i) => { if (!i) { pd = q.d; return y = q.v } const a = 1 - (1 - a0) ** (q.d - pd); pd = q.d; return y = a * q.v + (1 - a) * y }) }
+const holt = (a0, b0, phi) => p => {
+  let l, b = 0, pd
+  return p.map((q, i) => {
+    if (!i) { pd = q.d; return l = q.v }
+    const dt = q.d - pd; pd = q.d
+    let damp = 0; for (let k = 1; k <= dt; k++) damp += phi ** k
+    const a = 1 - (1 - a0) ** dt, bb = 1 - (1 - b0) ** dt
+    const nl = a * q.v + (1 - a) * (l + b * damp)
+    b = bb * ((nl - l) / dt) + (1 - bb) * b * phi ** dt
+    return l = nl
+  })
+}
+const METHODS = [
+  { id: 'old', name: 'Old EMA', desc: 'α 0.1 per entry. What shipped before.', f: p => { let y; return p.map((q, i) => y = i ? 0.1 * q.v + 0.9 * y : q.v) } },
+  { id: 'new', name: 'Faster EMA', desc: 'α 0.2 per day. What is on the branch now.', f: ema(0.2) },
+  { id: 'ma7', name: '7d avg', desc: 'Mean of the trailing 7 calendar days. The default.', f: p => { let s = 0; return p.map((q, i) => { while (p[s].d <= q.d - 7) s++; let t = 0; for (let j = s; j <= i; j++) t += p[j].v; return t / (i - s + 1) }) } },
+  { id: 'holt', name: 'Damped-trend EMA', desc: 'α 0.1, trend 0.1 per day, trend fades 5% per day.', f: holt(0.1, 0.1, 0.95), pick: true },
+]
+
+const rng = seed => () => (seed = seed * 16807 % 2147483647) / 2147483647
+const gauss = r => Math.sqrt(-2 * Math.log(r() + 1e-12)) * Math.cos(2 * Math.PI * r())
+function draw(sc, seed) {
+  const r = rng(seed), p = []
+  for (let d = 0; d < sc.days; d++) {
+    const inGap = sc.gap && d >= sc.gap[0] && d <= sc.gap[1]
+    const logged = d === 0 || d === sc.days - 1 || (!inGap && r() < 0.86)
+    const v = sc.truth(d) + 1.2 * gauss(r) + (sc.spikes?.[d] ?? 0)
+    if (logged || sc.spikes?.[d]) p.push({ d, v })
+  }
+  return p
+}
+function score(sc, p, y) {
+  const last = p.length - 1
+  let se = 0, n = 0, w = 0, dip = 0
+  p.forEach((q, i) => {
+    if (q.d >= 20) { se += (y[i] - sc.truth(q.d)) ** 2; n++ }
+    if (i) w += ((y[i] - y[i - 1]) - (sc.truth(q.d) - sc.truth(p[i - 1].d))) ** 2
+    if (sc.id === 'plateau' && q.d > 60) dip = Math.max(dip, sc.truth(q.d) - y[i])
+  })
+  return { end: y[last] - sc.truth(p[last].d), err: Math.sqrt(se / n), wob: Math.sqrt(w / (p.length - 1)), dip }
+}
+
+// Scorecard (Monte Carlo)
+const tbody = document.querySelector('#tbl tbody')
+const fmt = (x, signed) => (signed && x > 0 ? '+' : '') + x.toFixed(2) + ' lb'
+SCEN.forEach(sc => {
+  const rows = METHODS.map(m => {
+    const acc = { end: 0, err: 0, wob: 0, dip: 0 }
+    for (let k = 0; k < 400; k++) { const p = draw(sc, 1000 + k * 7919); const s = score(sc, p, m.f(p)); for (const key in acc) acc[key] += s[key] / 400 }
+    return { m, ...acc }
+  })
+  const best = key => Math.min(...rows.map(x => Math.abs(x[key])))
+  const cell = (x, key, signed) => `<td class="${Math.abs(x[key]) === best(key) ? 'best' : ''}">${fmt(x[key], signed)}</td>`
+  tbody.insertAdjacentHTML('beforeend', `<tr class="grp"><td colspan="5">${sc.label}</td></tr>` + rows.map(x =>
+    `<tr><td>${x.m.name}</td>${cell(x, 'end', true)}${cell(x, 'err')}${cell(x, 'wob')}${sc.id === 'plateau' ? cell(x, 'dip') : '<td>–</td>'}</tr>`).join(''))
+})
+
+// Small multiples
+let cur = SCEN[0], seed = 42
+const grid = document.getElementById('grid'), scen = document.getElementById('scen')
+scen.innerHTML = SCEN.map(s => `<button class="chip" id="sc-${s.id}" data-s="${s.id}" aria-pressed="${s === cur}">${s.label}</button>`).join('') + '<button class="chip ghost" id="reroll">Re-roll noise</button>'
+grid.innerHTML = METHODS.map(m => `<div class="card${m.pick ? ' pick' : ''}"><div class="head"><h3>${m.name}</h3>${m.pick ? '<span class="tag">Recommended</span>' : ''}</div><p class="desc">${m.desc}</p><div class="fig"><svg id="f-${m.id}" role="img" aria-label="${m.name} trend chart"></svg><div class="tip"></div></div><div class="stats" id="s-${m.id}"></div></div>`).join('')
+
+const NS = 'http://www.w3.org/2000/svg'
+const charts = METHODS.map(m => ({ m, svg: document.getElementById('f-' + m.id) }))
+let data = null
+function compute() {
+  const p = draw(cur, seed)
+  data = { p, ys: METHODS.map(m => m.f(p)) }
+  const all = p.map(q => q.v).concat(...data.ys)
+  data.lo = Math.floor(Math.min(...all) / 5) * 5; data.hi = Math.ceil(Math.max(...all) / 5) * 5
+  METHODS.forEach((m, i) => {
+    const s = score(cur, p, data.ys[i])
+    document.getElementById('s-' + m.id).innerHTML = `<span>Behind trend at end <b>${fmt(s.end, true)}</b></span><span>Wobble <b>${s.wob.toFixed(2)}</b></span>`
+  })
+  charts.forEach(render)
+}
+function render(c, i) {
+  const { svg } = c, W = svg.clientWidth, H = svg.clientHeight
+  if (!W) return
+  const L = 34, R = 8, T = 8, B = 24, { p, lo, hi } = data, y = data.ys[i]
+  const X = d => L + (d / (cur.days - 1)) * (W - L - R), Y = v => T + (hi - v) / (hi - lo) * (H - T - B)
+  let g = ''
+  for (let v = lo; v <= hi; v += 5) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--border)" stroke-dasharray="3 4"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`
+  const ticks = W < 420 ? [0, cur.days - 1] : [0, Math.round((cur.days - 1) / 2), cur.days - 1]
+  ticks.forEach((d, k) => g += `<text x="${X(d)}" y="${H - 6}" text-anchor="${k === 0 ? 'start' : k === ticks.length - 1 ? 'end' : 'middle'}">${fmtDay(d)}</text>`)
+  if (cur.gap) g += `<rect x="${X(cur.gap[0])}" y="${T}" width="${X(cur.gap[1]) - X(cur.gap[0])}" height="${H - T - B}" fill="var(--border)" opacity=".5"/>`
+  g += p.map(q => `<circle cx="${X(q.d)}" cy="${Y(q.v)}" r="3.2" fill="var(--dot)"/>`).join('')
+  g += `<path d="M${X(0)} ${Y(cur.truth(0))}${Array.from({ length: cur.days }, (_, d) => `L${X(d)} ${Y(cur.truth(d))}`).join('')}" fill="none" stroke="var(--h)" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="5 4"/>`
+  g += `<path d="${p.map((q, k) => (k ? 'L' : 'M') + X(q.d) + ' ' + Y(y[k])).join('')}" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linejoin="round"/>`
+  g += `<g class="hov" style="display:none"><line y1="${T}" y2="${H - B}" stroke="var(--muted)" stroke-width="1"/><circle r="4.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/></g>`
+  svg.innerHTML = g
+  c.X = X; c.Y = Y; c.W = W
+}
+function hover(c, i, ev) {
+  const box = c.svg.getBoundingClientRect(), px = ev.clientX - box.left
+  const { p } = data, y = data.ys[i]
+  let k = 0, best = 1e9
+  p.forEach((q, j) => { const dd = Math.abs(c.X(q.d) - px); if (dd < best) { best = dd; k = j } })
+  const q = p[k], hov = c.svg.querySelector('.hov'), tip = c.svg.nextElementSibling
+  hov.style.display = ''
+  hov.querySelector('line').setAttribute('x1', c.X(q.d)); hov.querySelector('line').setAttribute('x2', c.X(q.d))
+  hov.querySelector('circle').setAttribute('cx', c.X(q.d)); hov.querySelector('circle').setAttribute('cy', c.Y(y[k]))
+  tip.textContent = ''
+  ;[fmtDay(q.d), `Logged ${q.v.toFixed(1)} lb`, `Line ${y[k].toFixed(1)} lb`, `True ${cur.truth(q.d).toFixed(1)} lb`].forEach((t, n) => { const el = document.createElement('div'); el.textContent = t; if (!n) el.style.fontWeight = 600; tip.appendChild(el) })
+  tip.style.opacity = 1
+  const tw = tip.offsetWidth, left = c.X(q.d) + 12 + tw > c.W ? c.X(q.d) - tw - 12 : c.X(q.d) + 12
+  tip.style.left = left + 'px'; tip.style.top = '8px'
+}
+charts.forEach((c, i) => {
+  c.svg.addEventListener('pointermove', ev => hover(c, i, ev))
+  c.svg.addEventListener('pointerdown', ev => hover(c, i, ev))
+  c.svg.addEventListener('pointerleave', () => { c.svg.querySelector('.hov').style.display = 'none'; c.svg.nextElementSibling.style.opacity = 0 })
+})
+scen.addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if (!b) return
+  if (b.id === 'reroll') seed = (seed * 48271) % 2147483647
+  else { cur = SCEN.find(s => s.id === b.dataset.s); scen.querySelectorAll('[data-s]').forEach(x => x.setAttribute('aria-pressed', x === b)) }
+  compute()
+})
+const ro = new ResizeObserver(() => data && charts.forEach(render))
+charts.forEach(c => ro.observe(c.svg))
+compute()
+}
+</script>
+</body>
+</html>
