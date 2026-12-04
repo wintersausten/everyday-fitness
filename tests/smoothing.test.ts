@@ -66,42 +66,59 @@ describe('smooth', () => {
     })
   })
 
-  describe('ema', () => {
-    it('seeds with the first value and applies alpha 0.2 per day', () => {
-      // 80; 0.2·81 + 0.8·80 = 80.2; 0.2·79 + 0.8·80.2 = 79.96.
-      const result = smooth(
-        [pt('2026-07-01', 80), pt('2026-07-02', 81), pt('2026-07-03', 79)],
-        'ema',
-      )
+  describe('ema (damped trend)', () => {
+    const daily = (from: string, kgs: number[]) => kgs.map((kg, i) => pt(addDays(from, i), kg))
+
+    it('follows the damped-trend recurrence for daily entries', () => {
+      // Day 1: level = 0.1·81 + 0.9·(80 + 0.95·0) = 80.1; trend = 0.1·0.1 = 0.01.
+      // Day 2: level = 0.1·79 + 0.9·(80.1 + 0.95·0.01) = 79.99855.
+      const result = smooth(daily('2026-07-01', [80, 81, 79]), 'ema')
       expect(result[0].kg).toBe(80)
-      expect(result[1].kg).toBeCloseTo(80.2, 10)
-      expect(result[2].kg).toBeCloseTo(79.96, 10)
+      expect(result[1].kg).toBeCloseTo(80.1, 10)
+      expect(result[2].kg).toBeCloseTo(79.99855, 10)
     })
 
-    it('decays per calendar day: a d-day gap uses 1 − 0.8^d', () => {
-      // 3-day gap: α = 1 − 0.8³ = 0.488 → 0.488·84 + 0.512·80 = 81.952.
-      const gapped = smooth([pt('2026-07-01', 80), pt('2026-07-04', 84)], 'ema')
-      expect(gapped[1].kg).toBeCloseTo(81.952, 10)
+    it('a gap of d days applies the per-day weight d times', () => {
+      // Zero trend after one point, so only the level weight matters:
+      // 1 − 0.9³ = 0.271 → 0.271·84 + 0.729·80 = 81.084.
+      const result = smooth([pt('2026-07-01', 80), pt('2026-07-04', 84)], 'ema')
+      expect(result[1].kg).toBeCloseTo(81.084, 10)
     })
 
-    it('a gap is equivalent to logging the same weight on the missed days', () => {
-      // Repeating the new value daily decays the old one by 0.8 per day, so
-      // the gapped series must land on the same trend value.
-      const gapped = smooth([pt('2026-07-01', 80), pt('2026-07-04', 84)], 'ema')
-      const filled = smooth(
-        [pt('2026-07-01', 80), pt('2026-07-02', 84), pt('2026-07-03', 84), pt('2026-07-04', 84)],
-        'ema',
-      )
-      expect(gapped[1].kg).toBeCloseTo(filled[3].kg, 10)
+    it('a constant weight stays constant, gaps included', () => {
+      const points = [pt('2026-07-01', 80), pt('2026-07-02', 80), pt('2026-07-20', 80), pt('2026-09-01', 80)]
+      for (const p of smooth(points, 'ema')) expect(p.kg).toBeCloseTo(80, 10)
     })
 
-    it('trails a steady linear trend by (1 − α)/α = 4 days', () => {
-      // 60 days falling 0.1 kg/day: steady-state lag is 4 days → 0.4 kg high.
-      const points = Array.from({ length: 60 }, (_, i) =>
-        pt(addDays('2026-07-01', i), 100 - 0.1 * i),
-      )
+    it('trails a steady linear trend by ≈3.1 days, a third of a plain 0.1 EMA', () => {
+      // Steady state: trend = βs / (1 − (1−β)φ); lag = (1−α)(s − φ·trend)/α
+      // = 9·(1 − 0.95·0.1/0.145)·s ≈ 3.1034 days of slope.
+      const points = daily('2026-01-01', Array.from({ length: 300 }, (_, i) => 100 - 0.1 * i))
       const result = smooth(points, 'ema')
-      expect(result[59].kg - points[59].kg).toBeCloseTo(0.4, 3)
+      const lagKg = result[299].kg - points[299].kg
+      expect(lagKg).toBeCloseTo(0.1 * 9 * (1 - (0.95 * 0.1) / 0.145), 3)
+    })
+
+    it('levels off with the weight instead of continuing the old trend', () => {
+      // 60 days falling 0.1 kg/day, then 60 days flat at 94.
+      const kgs = Array.from({ length: 120 }, (_, i) => 100 - 0.1 * Math.min(i, 60))
+      const result = smooth(daily('2026-01-01', kgs), 'ema')
+      const tail = result.slice(-10)
+      for (const p of tail) expect(Math.abs(p.kg - 94)).toBeLessThan(0.05)
+      // The damped trend overshoots briefly: ≈2.2 days of the old slope at
+      // worst (0.22 kg here), where an undamped trend would overshoot further.
+      expect(Math.min(...result.map((p) => p.kg))).toBeGreaterThan(94 - 0.25)
+    })
+
+    it('projects a bounded amount of trend across a long gap', () => {
+      // Learn a 0.1 kg/day loss, then a 200-day lapse. The undamped projection
+      // would be 20 kg; the damped one is at most φ/(1−φ) = 19 days of trend.
+      const before = daily('2026-01-01', Array.from({ length: 60 }, (_, i) => 100 - 0.1 * i))
+      const last = before[before.length - 1]
+      const result = smooth([...before, pt(addDays(last.date, 200), last.kg)], 'ema')
+      const end = result[result.length - 1].kg
+      expect(end).toBeGreaterThan(last.kg - 19 * 0.1)
+      expect(end).toBeLessThanOrEqual(result[result.length - 2].kg)
     })
   })
 

@@ -78,11 +78,11 @@ td.best{color:var(--good);font-weight:600}
       <p class="note">Behind the trend: average gap between the line and the true trend on the final day (positive = line reads heavier than you are). Typical error: root-mean-square gap from day 20 on. Wobble: day-to-day jitter of the line once the trend is removed, in lb; lower looks smoother. Plateau dip: in the cut-then-maintain scenario, the deepest the line drops under your real (flat) weight after the cut ends. Best value per scenario in green.</p>
     </div>
     <div class="verdict">
-      <h2>What I'd ship</h2>
+      <h2>What shipped</h2>
       <p><strong>The damped-trend EMA.</strong> It wobbles as little as the old EMA, the smoothness you liked, but on a steady cut it trails by about 0.6 lb, level with the 7d avg, instead of 2 lb. It also has the lowest typical error in every scenario.</p>
       <p>It learns your current rate of loss and projects the line forward by that rate, which is what cancels the lag. "Damped" means that projection fades over a few weeks, so when a cut ends the line levels off rather than diving past your real weight. The undamped version overshot by about 1.4 lb and was still wrong a month later.</p>
       <p>The cost: after a cut ends it can dip about 0.7 lb under your real weight for a week or two, about the same as the 7d avg does from noise alone. It is also harder to explain in one line in Settings.</p>
-      <p>The plain 0.2/day EMA now on the branch fixes the lag but looks as jumpy as the 7d avg, which is the opposite of what you wanted.</p>
+      <p>The plain 0.2/day EMA, tried first, fixes the lag but looks as jumpy as the 7d avg, which is the opposite of what you wanted.</p>
     </div>
   </div>
 </section>
@@ -115,10 +115,10 @@ const holt = (a0, b0, phi) => p => {
   })
 }
 const METHODS = [
-  { id: 'old', name: 'Old EMA', desc: 'α 0.1 per entry. What shipped before.', f: p => { let y; return p.map((q, i) => y = i ? 0.1 * q.v + 0.9 * y : q.v) } },
-  { id: 'new', name: 'Faster EMA', desc: 'α 0.2 per day. What is on the branch now.', f: ema(0.2) },
+  { id: 'old', name: 'Old EMA', desc: 'α 0.1 per entry. The original; replaced.', f: p => { let y; return p.map((q, i) => y = i ? 0.1 * q.v + 0.9 * y : q.v) } },
+  { id: 'new', name: 'Faster EMA', desc: 'α 0.2 per day. Tried, then dropped: too jumpy.', f: ema(0.2) },
   { id: 'ma7', name: '7d avg', desc: 'Mean of the trailing 7 calendar days. The default.', f: p => { let s = 0; return p.map((q, i) => { while (p[s].d <= q.d - 7) s++; let t = 0; for (let j = s; j <= i; j++) t += p[j].v; return t / (i - s + 1) }) } },
-  { id: 'holt', name: 'Damped-trend EMA', desc: 'α 0.1, trend 0.1 per day, trend fades 5% per day.', f: holt(0.1, 0.1, 0.95), pick: true },
+  { id: 'holt', name: 'Damped-trend EMA', desc: 'α 0.1, trend 0.1 per day, trend fades 5% per day. Now the app's EMA.', f: holt(0.1, 0.1, 0.95), pick: true },
 ]
 
 const rng = seed => () => (seed = seed * 16807 % 2147483647) / 2147483647
@@ -163,7 +163,7 @@ SCEN.forEach(sc => {
 let cur = SCEN[0], seed = 42
 const grid = document.getElementById('grid'), scen = document.getElementById('scen')
 scen.innerHTML = SCEN.map(s => `<button class="chip" id="sc-${s.id}" data-s="${s.id}" aria-pressed="${s === cur}">${s.label}</button>`).join('') + '<button class="chip ghost" id="reroll">Re-roll noise</button>'
-grid.innerHTML = METHODS.map(m => `<div class="card${m.pick ? ' pick' : ''}"><div class="head"><h3>${m.name}</h3>${m.pick ? '<span class="tag">Recommended</span>' : ''}</div><p class="desc">${m.desc}</p><div class="fig"><svg id="f-${m.id}" role="img" aria-label="${m.name} trend chart"></svg><div class="tip"></div></div><div class="stats" id="s-${m.id}"></div></div>`).join('')
+grid.innerHTML = METHODS.map(m => `<div class="card${m.pick ? ' pick' : ''}"><div class="head"><h3>${m.name}</h3>${m.pick ? '<span class="tag">Shipped</span>' : ''}</div><p class="desc">${m.desc}</p><div class="fig"><svg id="f-${m.id}" role="img" aria-label="${m.name} trend chart"></svg><div class="tip"></div></div><div class="stats" id="s-${m.id}"></div></div>`).join('')
 
 const NS = 'http://www.w3.org/2000/svg'
 const charts = METHODS.map(m => ({ m, svg: document.getElementById('f-' + m.id) }))

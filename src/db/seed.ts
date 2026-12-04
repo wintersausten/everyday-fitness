@@ -207,7 +207,7 @@ export async function twoDays(): Promise<void> {
 }
 
 /** Brand-new user: 4 consecutive days + a just-started initiative. ma7 window
- *  can't fill; EMA is still weighted heavily toward its seed value. */
+ *  can't fill; EMA is still near its seed value and hasn't learned a trend yet. */
 export async function earlyDays(): Promise<void> {
   await clear()
   const n = await series({ days: 4, start: 184, driftPerDay: -0.3, noise: 0.4 })
