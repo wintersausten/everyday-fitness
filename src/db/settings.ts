@@ -5,6 +5,7 @@ export const DEFAULT_SETTINGS: Settings = {
   id: 'app',
   displayUnit: 'lb',
   smoothing: 'ma7',
+  chartMinSpanPct: 5,
   updatedAt: 0,
 }
 

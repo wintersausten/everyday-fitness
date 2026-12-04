@@ -124,6 +124,7 @@ export default function DashboardScreen() {
             goal={scoped?.goal ?? null}
             showGoalDate={days === null}
             chapters={chapters}
+            minSpanPct={settings?.chartMinSpanPct}
           />
           <SmoothingToggle
             value={smoothing}

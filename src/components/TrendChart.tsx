@@ -37,6 +37,8 @@ interface TrendChartProps {
   showGoalDate?: boolean
   /** Initiative spans to shade — All-data scope only. */
   chapters?: Chapter[]
+  /** Minimum Y span as % of weight (Settings → Chart scale). */
+  minSpanPct?: number
 }
 
 function formatTick(t: number): string {
@@ -103,6 +105,7 @@ export default function TrendChart({
   goal,
   showGoalDate,
   chapters,
+  minSpanPct,
 }: TrendChartProps) {
   // Draw the line in once on mount (§6), then switch off so a range/smoothing
   // change re-renders instantly instead of re-animating. Honors reduced-motion.
@@ -135,6 +138,7 @@ export default function TrendChart({
   const yView = computeYViewport(
     data.flatMap((d) => (smoothed ? [d.raw, d.trend] : [d.raw])),
     goalY,
+    minSpanPct,
   )
 
   // Skip chapters entirely outside the plotted span; ifOverflow="hidden"

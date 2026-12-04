@@ -771,6 +771,35 @@ body {
   margin: 0 0 12px;
 }
 
+/* Slider setting: label + live value, the track, then end captions. */
+.range-setting-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.range-setting-value {
+  font-size: 14px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.range-setting input[type='range'] {
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.range-setting-ends {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: -6px;
+}
+
 .unit-radios {
   display: flex;
   flex-direction: column;

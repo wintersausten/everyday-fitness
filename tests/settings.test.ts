@@ -43,6 +43,17 @@ describe('settings singleton', () => {
     const settings = await getSettings()
     expect(settings.displayUnit).toBe('kg')
     expect(settings.smoothing).toBe('ma7')
+    expect(settings.chartMinSpanPct).toBe(5)
     expect(settings.updatedAt).toBe(123)
+  })
+
+  it('keeps a pre-chartMinSpanPct row intact when the new field is written', async () => {
+    // Shape shipped before the chart-scale setting existed.
+    await db.settings.put({ id: 'app', displayUnit: 'kg', smoothing: 'ema', updatedAt: 1 } as Settings)
+    expect((await getSettings()).chartMinSpanPct).toBe(5)
+
+    await updateSettings({ chartMinSpanPct: 8 })
+    const stored = await db.settings.get('app')
+    expect(stored).toMatchObject({ displayUnit: 'kg', smoothing: 'ema', chartMinSpanPct: 8 })
   })
 })

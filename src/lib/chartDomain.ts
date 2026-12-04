@@ -11,10 +11,19 @@
  * bottom edges sit on gridlines and labels are round numbers.
  */
 
-/** Minimum visible span as a fraction of the plotted weight (5% ≈ 11 lb at 215 lb). */
-export const MIN_SPAN_FRACTION = 0.05
-/** Breathing room so points and the goal line don't sit on the edge, as a fraction of the min span. */
+/**
+ * Minimum visible span as a % of the plotted weight — user-adjustable in
+ * Settings (5% ≈ 11 lb at 215 lb). 1% effectively fits the data tightly.
+ */
+export const MIN_SPAN_PCT = { min: 1, max: 10, default: 5 } as const
+/** Breathing room so points and the goal line don't sit on the edge, as a fraction of the visible span. */
 const EDGE_PAD_FRACTION = 0.05
+
+/** Clamp a stored percentage into range; anything non-numeric falls back to the default. */
+export function clampMinSpanPct(pct: unknown): number {
+  if (typeof pct !== 'number' || !Number.isFinite(pct)) return MIN_SPAN_PCT.default
+  return Math.min(MIN_SPAN_PCT.max, Math.max(MIN_SPAN_PCT.min, pct))
+}
 const MIN_INTERVALS = 3
 const MAX_INTERVALS = 5
 
@@ -40,15 +49,20 @@ function* niceSteps(from: number): Generator<number> {
 /**
  * @param values Plotted values in display units (raw and trend). Must be non-empty.
  * @param goal   Goal weight in display units, if one should be kept in view.
+ * @param minSpanPct Minimum visible span, % of weight (clamped to MIN_SPAN_PCT).
  */
-export function computeYViewport(values: number[], goal?: number | null): YViewport {
+export function computeYViewport(
+  values: number[],
+  goal?: number | null,
+  minSpanPct: number = MIN_SPAN_PCT.default,
+): YViewport {
   const all = goal != null && Number.isFinite(goal) ? [...values, goal] : values
   const lo = Math.min(...all)
   const hi = Math.max(...all)
   const mid = (lo + hi) / 2
 
-  const minSpan = Math.max(Math.abs(mid) * MIN_SPAN_FRACTION, 1e-6)
-  const pad = minSpan * EDGE_PAD_FRACTION
+  const minSpan = Math.max((Math.abs(mid) * clampMinSpanPct(minSpanPct)) / 100, 1e-6)
+  const pad = Math.max(minSpan, hi - lo) * EDGE_PAD_FRACTION
   const needLo = lo - pad
   const needHi = hi + pad
 

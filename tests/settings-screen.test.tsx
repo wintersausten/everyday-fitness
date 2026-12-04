@@ -42,6 +42,18 @@ describe('SettingsScreen', () => {
     expect((await getSettings()).displayUnit).toBe('kg')
   })
 
+  it('persists the chart scale slider and shows it in the display unit', async () => {
+    await upsertEntry(todayLocal(), { value: 200, unit: 'lb' })
+    render(<SettingsScreen />)
+    const slider = await screen.findByLabelText('Minimum range')
+    expect((slider as HTMLInputElement).value).toBe('5')
+    await screen.findByText('5% of body weight · ≈ 10 lb')
+
+    fireEvent.change(slider, { target: { value: '8' } })
+    await screen.findByText('8% of body weight · ≈ 16 lb')
+    expect((await getSettings()).chartMinSpanPct).toBe(8)
+  })
+
   it('creates an ongoing initiative through the form', async () => {
     await openNewInitiativeForm()
     fillForm({ name: 'Cut 2026', start: '2026-01-05' }) // ongoing is the default

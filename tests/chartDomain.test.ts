@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MIN_SPAN_FRACTION, computeYViewport } from '../src/lib/chartDomain.ts'
+import { MIN_SPAN_PCT, clampMinSpanPct, computeYViewport } from '../src/lib/chartDomain.ts'
 
 const span = ({ domain }: { domain: [number, number] }) => domain[1] - domain[0]
 
@@ -7,7 +7,7 @@ describe('computeYViewport', () => {
   it('does not zoom into a small maintenance wobble', () => {
     // ~6 lb of noise around 215 lb (the "Maintain" screenshot case).
     const v = computeYViewport([213.6, 212.5, 214.6, 212.2, 213.7, 211.6, 216.4, 217.7, 214.3])
-    expect(span(v)).toBeGreaterThanOrEqual(215 * MIN_SPAN_FRACTION)
+    expect(span(v)).toBeGreaterThanOrEqual(215 * (MIN_SPAN_PCT.default / 100))
     expect(v.domain[0]).toBeLessThanOrEqual(211.6)
     expect(v.domain[1]).toBeGreaterThanOrEqual(217.7)
   })
@@ -26,7 +26,7 @@ describe('computeYViewport', () => {
 
   it('handles a single point / flat series without collapsing', () => {
     const v = computeYViewport([80, 80, 80])
-    expect(span(v)).toBeGreaterThanOrEqual(80 * MIN_SPAN_FRACTION)
+    expect(span(v)).toBeGreaterThanOrEqual(80 * (MIN_SPAN_PCT.default / 100))
     expect(v.domain[0]).toBeLessThan(80)
     expect(v.domain[1]).toBeGreaterThan(80)
   })
@@ -55,5 +55,34 @@ describe('computeYViewport', () => {
 
   it('ignores a non-finite goal', () => {
     expect(computeYViewport([80, 81], Number.NaN)).toEqual(computeYViewport([80, 81]))
+  })
+})
+
+describe('computeYViewport minSpanPct', () => {
+  const wobble = [213.6, 212.5, 214.6, 212.2, 216.4, 217.7]
+
+  it('a larger percentage never shows a narrower range', () => {
+    let prev = 0
+    for (let pct = MIN_SPAN_PCT.min; pct <= MIN_SPAN_PCT.max; pct++) {
+      const s = span(computeYViewport(wobble, null, pct))
+      expect(s).toBeGreaterThanOrEqual(prev)
+      expect(s).toBeGreaterThanOrEqual((215 * pct) / 100 - 1e-9)
+      prev = s
+    }
+  })
+
+  it('the minimum still keeps padding around the data and readable ticks', () => {
+    const v = computeYViewport([190], null, MIN_SPAN_PCT.min)
+    expect(v.domain[0]).toBeLessThan(190)
+    expect(v.domain[1]).toBeGreaterThan(190)
+    expect(v.ticks.length).toBeGreaterThanOrEqual(4)
+  })
+
+  it('clamps out-of-range and garbage values', () => {
+    expect(clampMinSpanPct(0)).toBe(MIN_SPAN_PCT.min)
+    expect(clampMinSpanPct(99)).toBe(MIN_SPAN_PCT.max)
+    expect(clampMinSpanPct(undefined)).toBe(MIN_SPAN_PCT.default)
+    expect(clampMinSpanPct('7')).toBe(MIN_SPAN_PCT.default)
+    expect(clampMinSpanPct(Number.NaN)).toBe(MIN_SPAN_PCT.default)
   })
 })
