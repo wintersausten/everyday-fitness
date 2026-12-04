@@ -77,8 +77,9 @@ export default function SettingsScreen() {
               days.
             </p>
             <p>
-              <strong>EMA</strong> (exponential moving average) weights recent entries more
-              heavily — it reacts faster to a new trend but is smoother than raw data.
+              <strong>EMA</strong> (exponential moving average) weights every past entry,
+              fading older ones by 20% per day — no bump when an old reading drops out of the
+              window, at the cost of trailing a steady trend by about a day more.
             </p>
             <p>
               <strong>Off</strong> shows your raw logged weights with no smoothing.

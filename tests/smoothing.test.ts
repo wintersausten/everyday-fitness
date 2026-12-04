@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { addDays } from '../src/lib/dates.ts'
 import { smooth } from '../src/lib/smoothing.ts'
 import type { StatPoint } from '../src/lib/stats.ts'
 
@@ -66,23 +67,41 @@ describe('smooth', () => {
   })
 
   describe('ema', () => {
-    it('seeds with the first value and applies alpha 0.1 per entry', () => {
-      // 80; 0.1·81 + 0.9·80 = 80.1; 0.1·79 + 0.9·80.1 = 79.99.
+    it('seeds with the first value and applies alpha 0.2 per day', () => {
+      // 80; 0.2·81 + 0.8·80 = 80.2; 0.2·79 + 0.8·80.2 = 79.96.
       const result = smooth(
         [pt('2026-07-01', 80), pt('2026-07-02', 81), pt('2026-07-03', 79)],
         'ema',
       )
       expect(result[0].kg).toBe(80)
-      expect(result[1].kg).toBeCloseTo(80.1, 10)
-      expect(result[2].kg).toBeCloseTo(79.99, 10)
+      expect(result[1].kg).toBeCloseTo(80.2, 10)
+      expect(result[2].kg).toBeCloseTo(79.96, 10)
     })
 
-    it('is per-entry: calendar gaps do not change the weighting', () => {
-      const consecutive = smooth([pt('2026-07-01', 80), pt('2026-07-02', 84)], 'ema')
-      const gapped = smooth([pt('2026-07-01', 80), pt('2026-07-30', 84)], 'ema')
-      // 0.1·84 + 0.9·80 = 80.4 in both cases.
-      expect(consecutive[1].kg).toBeCloseTo(80.4, 10)
-      expect(gapped[1].kg).toBeCloseTo(80.4, 10)
+    it('decays per calendar day: a d-day gap uses 1 − 0.8^d', () => {
+      // 3-day gap: α = 1 − 0.8³ = 0.488 → 0.488·84 + 0.512·80 = 81.952.
+      const gapped = smooth([pt('2026-07-01', 80), pt('2026-07-04', 84)], 'ema')
+      expect(gapped[1].kg).toBeCloseTo(81.952, 10)
+    })
+
+    it('a gap is equivalent to logging the same weight on the missed days', () => {
+      // Repeating the new value daily decays the old one by 0.8 per day, so
+      // the gapped series must land on the same trend value.
+      const gapped = smooth([pt('2026-07-01', 80), pt('2026-07-04', 84)], 'ema')
+      const filled = smooth(
+        [pt('2026-07-01', 80), pt('2026-07-02', 84), pt('2026-07-03', 84), pt('2026-07-04', 84)],
+        'ema',
+      )
+      expect(gapped[1].kg).toBeCloseTo(filled[3].kg, 10)
+    })
+
+    it('trails a steady linear trend by (1 − α)/α = 4 days', () => {
+      // 60 days falling 0.1 kg/day: steady-state lag is 4 days → 0.4 kg high.
+      const points = Array.from({ length: 60 }, (_, i) =>
+        pt(addDays('2026-07-01', i), 100 - 0.1 * i),
+      )
+      const result = smooth(points, 'ema')
+      expect(result[59].kg - points[59].kg).toBeCloseTo(0.4, 3)
     })
   })
 
