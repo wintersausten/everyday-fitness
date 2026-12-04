@@ -244,7 +244,7 @@ code that writes to Dexie and the only code that sets `updatedAt`.
   - Raw entries as dots — faint when smoothing is on, full when off.
   - Trend line per the smoothing setting (`ma7`: trailing average of entries within
     the previous 7 calendar days inclusive; `ema`: damped-trend exponential
-    smoothing per calendar day — level 0.1, trend 0.1, damping 0.95 — see
+    smoothing per calendar day — level 0.1, trend 0.1, damping 0.9 — see
     `src/lib/smoothing.ts`; `off`: line connects raw entries).
   - Gaps: no fabricated points; the line connects across missing days.
   - Goal: dotted `<ReferenceLine y={targetWeight} strokeDasharray="4 4"/>` when the

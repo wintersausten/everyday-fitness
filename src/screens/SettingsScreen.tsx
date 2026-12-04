@@ -79,10 +79,10 @@ export default function SettingsScreen() {
             <p>
               <strong>EMA</strong> (exponential moving average) moves only a tenth of the way
               toward each day&apos;s entry, so a single high or low day barely shifts it. It also
-              learns your recent rate of change, so during a steady cut or bulk it stays within a
-              few days of your actual trend, about as close as the 7d avg. When your weight levels
-              off, it overshoots slightly (under half a pound, or 0.2 kg, at a typical 1–1.5 lb a
-              week), deepest about two weeks in, and settles over about a month.
+              learns your recent rate of change, so during a steady cut or bulk it trails your actual
+              trend by about 5 days (the 7d avg trails by 3). When your weight levels off, it dips
+              slightly below it (under a quarter pound, or 0.1 kg, at a typical 1–1.5 lb a week),
+              deepest about two weeks in, and settles within about a month.
             </p>
             <p>
               <strong>Off</strong> shows your raw logged weights with no smoothing.

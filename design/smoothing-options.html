@@ -75,7 +75,7 @@ input[type=range]{width:min(320px,100%);accent-color:var(--accent);height:44px}
 </head>
 <body>
 <section class="band">
-  <h1>A damped-trend EMA keeps the old smoothness without the 2 lb lag</h1>
+  <h1>A damped-trend EMA keeps the old smoothness at half the lag</h1>
   <p class="lead">The same weigh-ins, smoothed four ways. The dashed line is the true underlying trend (we know it because the data is simulated), so you can see how far each line trails it and how much it wobbles. Pick a scenario and re-roll the noise to check the pattern isn't a lucky draw.</p>
   <div class="bar" role="group" aria-label="Scenario" id="scen"></div>
   <div class="key"><span><i class="sw dot"></i>Logged weight</span><span><i class="sw"></i>Smoothed line</span><span><i class="sw true"></i>True trend</span><span>Simulated data · hover or drag a chart to read values</span></div>
@@ -86,13 +86,13 @@ input[type=range]{width:min(320px,100%);accent-color:var(--accent);height:44px}
   <h2>The plateau dip, up close</h2>
   <p class="lead" style="margin-top:0">No noise here: you lose at a steady rate, then hold perfectly flat from day 0. The shipped EMA has learned a downward rate, so it carries on a little past the new level before the fading trend lets it settle. The vertical axis is pounds above or below your plateau weight; the horizontal is days since you stopped losing.</p>
   <div class="ctl"><label for="rate">Loss rate before the plateau</label><input type="range" id="rate" min="0.5" max="2.5" step="0.1" value="1.3"><output id="rateOut">1.3 lb/wk</output></div>
-  <div class="key"><span><i class="sw"></i>Shipped EMA</span><span><i class="sw ma"></i>7d avg</span><span><i class="sw und"></i>Same EMA without damping</span><span><i class="sw true"></i>Your actual weight</span></div>
+  <div class="key"><span><i class="sw"></i>Shipped EMA</span><span><i class="sw ma"></i>7d avg</span><span><i class="sw und"></i>Previous tuning (trend fades 5%/day)</span><span><i class="sw true"></i>Your actual weight</span></div>
   <div class="dipwrap">
     <div class="fig dipfig"><svg id="dipsvg" role="img" aria-label="Trend lines around the start of a plateau"></svg><div class="tip"></div></div>
     <div>
       <div class="big"><div>Deepest dip<b id="dDepth"></b></div><div>Reached on<b id="dDay"></b></div><div>Within 0.1 lb by<b id="dBack"></b></div></div>
       <p class="note" id="dCmp"></p>
-      <p class="note">For scale: with real data, normal day-to-day noise of about 1.2 lb makes the 7d avg itself wander about 0.5 lb either side of your true weight. At typical rates the dip is about that size, and it is smooth and one-sided rather than jittery.</p>
+      <p class="note">For scale: with real data, normal day-to-day noise of about 1.2 lb makes the 7d avg itself wander about 0.5 lb either side of your true weight. At typical rates the shipped dip is well inside that, and it is smooth and one-sided rather than jittery.</p>
     </div>
   </div>
 </section>
@@ -106,9 +106,9 @@ input[type=range]{width:min(320px,100%);accent-color:var(--accent);height:44px}
     </div>
     <div class="verdict">
       <h2>What shipped</h2>
-      <p><strong>The damped-trend EMA.</strong> It wobbles as little as the old EMA, the smoothness you liked, but on a steady cut it trails by about 0.6 lb, level with the 7d avg, instead of 2 lb. It also has the lowest typical error in every scenario.</p>
-      <p>It learns your current rate of loss and projects the line forward by that rate, which is what cancels the lag. "Damped" means that projection fades over a few weeks, so when a cut ends the line levels off rather than diving past your real weight. The undamped version overshot by about 1.4 lb and was still wrong a month later.</p>
-      <p>The cost: after a cut ends it can dip about 0.7 lb under your real weight for a week or two, about the same as the 7d avg does from noise alone. It is also harder to explain in one line in Settings.</p>
+      <p><strong>The damped-trend EMA.</strong> It wobbles as little as the old EMA, the smoothness you liked, but on a steady cut it trails by about 5 days (about 0.9 lb at 1.3 lb/wk) instead of 9 days (about 2 lb). The 7d avg trails by 3 days but wobbles twice as much.</p>
+      <p>It learns your current rate of loss and projects the line forward by that rate, which is what cuts the lag. "Damped" means that projection fades by 10% a day, so when a cut ends the line levels off instead of diving past your real weight.</p>
+      <p>The tuning is a deliberate middle. A slower fade (5% a day) trailed by only 3 days but dipped about 0.4 lb under a new plateau; at 10% the dip is about 0.16 lb, deepest around two weeks in. With no fade at all it overshot by about 1.4 lb and was still wrong a month later.</p>
       <p>The plain 0.2/day EMA, tried first, fixes the lag but looks as jumpy as the 7d avg, which is the opposite of what you wanted.</p>
     </div>
   </div>
@@ -145,7 +145,7 @@ const METHODS = [
   { id: 'old', name: 'Old EMA', desc: 'α 0.1 per entry. The original; replaced.', f: p => { let y; return p.map((q, i) => y = i ? 0.1 * q.v + 0.9 * y : q.v) } },
   { id: 'new', name: 'Faster EMA', desc: 'α 0.2 per day. Tried, then dropped: too jumpy.', f: ema(0.2) },
   { id: 'ma7', name: '7d avg', desc: 'Mean of the trailing 7 calendar days. The default.', f: p => { let s = 0; return p.map((q, i) => { while (p[s].d <= q.d - 7) s++; let t = 0; for (let j = s; j <= i; j++) t += p[j].v; return t / (i - s + 1) }) } },
-  { id: 'holt', name: 'Damped-trend EMA', desc: 'α 0.1, trend 0.1 per day, trend fades 5% per day. Now the app’s EMA.', f: holt(0.1, 0.1, 0.95), pick: true },
+  { id: 'holt', name: 'Damped-trend EMA', desc: 'α 0.1, trend 0.1 per day, trend fades 10% per day. Now the app’s EMA.', f: holt(0.1, 0.1, 0.9), pick: true },
 ]
 
 const rng = seed => () => (seed = seed * 16807 % 2147483647) / 2147483647
@@ -255,9 +255,9 @@ compute()
 
 // Plateau close-up: noise-free, lb, daily entries
 const DIP = [
-  { name: 'Shipped EMA', f: holt(0.1, 0.1, 0.95), stroke: 'var(--accent)', w: 2.6 },
+  { name: 'Shipped EMA', f: holt(0.1, 0.1, 0.9), stroke: 'var(--accent)', w: 2.6 },
   { name: '7d avg', f: METHODS.find(m => m.id === 'ma7').f, stroke: 'var(--muted)', w: 1.8 },
-  { name: 'No damping', f: holt(0.1, 0.1, 1), stroke: 'var(--cool)', w: 1.8 },
+  { name: 'Fade 5%/day', f: holt(0.1, 0.1, 0.95), stroke: 'var(--cool)', w: 1.8 },
 ]
 const dsvg = document.getElementById('dipsvg'), rateIn = document.getElementById('rate')
 const BEND = 70, FROM = -21, TO = 49
@@ -273,7 +273,7 @@ function drawDip() {
   document.getElementById('dDepth').textContent = st[0].min.toFixed(2) + ' lb'
   document.getElementById('dDay').textContent = 'day ' + st[0].at
   document.getElementById('dBack').textContent = st[0].back === null ? 'after day ' + TO : 'day ' + st[0].back
-  document.getElementById('dCmp').textContent = `Without damping the same EMA bottoms out at ${st[2].min.toFixed(2)} lb on day ${st[2].at}${st[2].back === null ? ' and is still off at day ' + TO : ' and takes until day ' + st[2].back + ' to get within 0.1 lb'}. The 7d avg never goes below your weight; it lands on the plateau after 7 days.`
+  document.getElementById('dCmp').textContent = `The previous tuning, with the trend fading 5% a day instead of 10%, bottoms out at ${st[2].min.toFixed(2)} lb on day ${st[2].at}${st[2].back === null ? ' and is still off at day ' + TO : ' and takes until day ' + st[2].back + ' to get within 0.1 lb'}. The 7d avg never goes below your weight; it lands on the plateau after 7 days.`
   const W = dsvg.clientWidth, H = dsvg.clientHeight
   if (!W) return
   const L = 40, R = W < 520 ? 12 : 92, T = 10, B = 26
@@ -286,7 +286,7 @@ function drawDip() {
   g += `<path d="${p.filter(q => q.d >= BEND + FROM).map((q, k) => (k ? 'L' : 'M') + X(q.d) + ' ' + Y(q.v)).join('')}" fill="none" stroke="var(--h)" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="5 4"/>`
   ;[2, 1, 0].forEach(i => { const m = DIP[i]; g += `<path d="${p.filter(q => q.d >= BEND + FROM).map((q, k) => (k ? 'L' : 'M') + X(q.d) + ' ' + Y(ys[i][q.d])).join('')}" fill="none" stroke="${m.stroke}" stroke-width="${m.w}" stroke-linejoin="round"/>` })
   const mx = X(BEND + st[0].at), my = Y(flat + st[0].min)
-  g += `<line x1="${mx}" x2="${mx}" y1="${Y(flat)}" y2="${my}" stroke="var(--accent)" stroke-width="1"/><circle cx="${mx}" cy="${my}" r="4.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/><text x="${mx + 8}" y="${my + 16}" style="fill:var(--h)">${st[0].min.toFixed(2)} lb</text>`
+  g += `<line x1="${mx}" x2="${mx}" y1="${Y(flat)}" y2="${my}" stroke="var(--accent)" stroke-width="1"/><circle cx="${mx}" cy="${my}" r="4.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/><text x="${mx + 8}" y="${my + 18}" style="fill:var(--h);paint-order:stroke;stroke:var(--bg);stroke-width:4px;font-weight:600">${st[0].min.toFixed(2)} lb</text>`
   if (W >= 520) {
     const labs = DIP.map((m, i) => ({ t: m.name, y: Y(ys[i][p.length - 1]) + 4 })).sort((a, b) => a.y - b.y)
     for (let k = 1; k < labs.length; k++) labs[k].y = Math.max(labs[k].y, labs[k - 1].y + 15)

@@ -13,14 +13,16 @@ const MA_WINDOW_DAYS = 7
  * - TREND_BETA: how fast the estimated rate of change follows the line.
  * - TREND_PHI: the share of the estimated rate kept each day. Below 1, the
  *   projection fades, so the line levels off when weight does instead of
- *   overshooting, and a gap never projects more than PHI/(1−PHI) = 19 days of
- *   trend.
- * On a steady trend this trails by ≈3.1 days (vs 9 for a plain 0.1 EMA and 3
- * for ma7). The tuning is compared in design/smoothing-options.html.
+ *   overshooting much, and a gap never projects more than PHI/(1−PHI) = 9
+ *   days of trend. 0.9 deliberately gives back some lag for a smaller dip:
+ *   0.95 trailed by 3.1 days but dipped ≈2.2 days of slope below a plateau.
+ * On a steady trend this trails by ≈4.7 days (vs 9 for a plain 0.1 EMA and 3
+ * for ma7) and dips ≈0.9 days of slope below a new plateau, deepest ~2 weeks
+ * in. The tuning is compared in design/smoothing-options.html.
  */
 const LEVEL_ALPHA = 0.1
 const TREND_BETA = 0.1
-const TREND_PHI = 0.95
+const TREND_PHI = 0.9
 
 /**
  * Smooth a series (ascending by date) into the trend series: same dates, same
