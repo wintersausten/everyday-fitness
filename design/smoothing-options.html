@@ -13,7 +13,7 @@
    COLOUR the app's warm off-white, its orange accent for the trend line, grey dots and ink
    TYPE Barlow Condensed headings + Inter body, as in the app
    LAYOUT finding and scenario chips on top, 2x2 charts, then the averaged scorecard; one column on phones */
-:root{color-scheme:light dark;--bg:light-dark(#fbf9f6,#15171c);--surface:light-dark(#f4f0eb,#1e212a);--border:light-dark(#e5dfd7,#2f333e);--text:light-dark(#4b4e57,#a2a5af);--h:light-dark(#1c1e24,#f4f2ef);--muted:light-dark(#76777f,#8b8e98);--accent:light-dark(#e85a2c,#ff6f43);--soft:light-dark(#fbe6dc,#3a2419);--dot:light-dark(#c9c3bb,#4a4f5c);--good:light-dark(#2f7d4f,#5cc48a)}
+:root{color-scheme:light dark;--bg:light-dark(#fbf9f6,#15171c);--surface:light-dark(#f4f0eb,#1e212a);--border:light-dark(#e5dfd7,#2f333e);--text:light-dark(#4b4e57,#a2a5af);--h:light-dark(#1c1e24,#f4f2ef);--muted:light-dark(#76777f,#8b8e98);--accent:light-dark(#e85a2c,#ff6f43);--soft:light-dark(#fbe6dc,#3a2419);--dot:light-dark(#c9c3bb,#4a4f5c);--good:light-dark(#2f7d4f,#5cc48a);--cool:light-dark(#3566a8,#7fa8de)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -55,6 +55,18 @@ td.best{color:var(--good);font-weight:600}
 .note{font-size:14px;color:var(--muted);max-width:70ch}
 .two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:start}
 .verdict p{margin:0 0 12px}
+.dipwrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:8px}
+.dipfig{height:340px}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:6px 0 4px;font-size:15px}
+.ctl label{color:var(--h);font-weight:500}
+.ctl output{font-family:'Barlow Condensed',sans-serif;font-size:22px;color:var(--h);min-width:6ch}
+input[type=range]{width:min(320px,100%);accent-color:var(--accent);height:44px}
+.sw.ma{border-top-color:var(--muted)}
+.sw.und{border-top:2px solid var(--cool)}
+.big{display:flex;flex-wrap:wrap;gap:6px 22px;margin:14px 0}
+.big div{font-size:14px;color:var(--muted)}
+.big b{display:block;font-family:'Barlow Condensed',sans-serif;font-size:34px;line-height:1.1;color:var(--h)}
+@media(max-width:860px){.dipwrap{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:1080px){.two{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:7px 5px}}
@@ -68,6 +80,21 @@ td.best{color:var(--good);font-weight:600}
   <div class="bar" role="group" aria-label="Scenario" id="scen"></div>
   <div class="key"><span><i class="sw dot"></i>Logged weight</span><span><i class="sw"></i>Smoothed line</span><span><i class="sw true"></i>True trend</span><span>Simulated data · hover or drag a chart to read values</span></div>
   <div class="grid" id="grid"></div>
+</section>
+
+<section class="band" id="dip">
+  <h2>The plateau dip, up close</h2>
+  <p class="lead" style="margin-top:0">No noise here: you lose at a steady rate, then hold perfectly flat from day 0. The shipped EMA has learned a downward rate, so it carries on a little past the new level before the fading trend lets it settle. The vertical axis is pounds above or below your plateau weight; the horizontal is days since you stopped losing.</p>
+  <div class="ctl"><label for="rate">Loss rate before the plateau</label><input type="range" id="rate" min="0.5" max="2.5" step="0.1" value="1.3"><output id="rateOut">1.3 lb/wk</output></div>
+  <div class="key"><span><i class="sw"></i>Shipped EMA</span><span><i class="sw ma"></i>7d avg</span><span><i class="sw und"></i>Same EMA without damping</span><span><i class="sw true"></i>Your actual weight</span></div>
+  <div class="dipwrap">
+    <div class="fig dipfig"><svg id="dipsvg" role="img" aria-label="Trend lines around the start of a plateau"></svg><div class="tip"></div></div>
+    <div>
+      <div class="big"><div>Deepest dip<b id="dDepth"></b></div><div>Reached on<b id="dDay"></b></div><div>Within 0.1 lb by<b id="dBack"></b></div></div>
+      <p class="note" id="dCmp"></p>
+      <p class="note">For scale: with real data, normal day-to-day noise of about 1.2 lb makes the 7d avg itself wander about 0.5 lb either side of your true weight. At typical rates the dip is about that size, and it is smooth and one-sided rather than jittery.</p>
+    </div>
+  </div>
 </section>
 
 <section class="band">
@@ -118,7 +145,7 @@ const METHODS = [
   { id: 'old', name: 'Old EMA', desc: 'α 0.1 per entry. The original; replaced.', f: p => { let y; return p.map((q, i) => y = i ? 0.1 * q.v + 0.9 * y : q.v) } },
   { id: 'new', name: 'Faster EMA', desc: 'α 0.2 per day. Tried, then dropped: too jumpy.', f: ema(0.2) },
   { id: 'ma7', name: '7d avg', desc: 'Mean of the trailing 7 calendar days. The default.', f: p => { let s = 0; return p.map((q, i) => { while (p[s].d <= q.d - 7) s++; let t = 0; for (let j = s; j <= i; j++) t += p[j].v; return t / (i - s + 1) }) } },
-  { id: 'holt', name: 'Damped-trend EMA', desc: 'α 0.1, trend 0.1 per day, trend fades 5% per day. Now the app's EMA.', f: holt(0.1, 0.1, 0.95), pick: true },
+  { id: 'holt', name: 'Damped-trend EMA', desc: 'α 0.1, trend 0.1 per day, trend fades 5% per day. Now the app’s EMA.', f: holt(0.1, 0.1, 0.95), pick: true },
 ]
 
 const rng = seed => () => (seed = seed * 16807 % 2147483647) / 2147483647
@@ -225,6 +252,50 @@ scen.addEventListener('click', ev => {
 const ro = new ResizeObserver(() => data && charts.forEach(render))
 charts.forEach(c => ro.observe(c.svg))
 compute()
+
+// Plateau close-up: noise-free, lb, daily entries
+const DIP = [
+  { name: 'Shipped EMA', f: holt(0.1, 0.1, 0.95), stroke: 'var(--accent)', w: 2.6 },
+  { name: '7d avg', f: METHODS.find(m => m.id === 'ma7').f, stroke: 'var(--muted)', w: 1.8 },
+  { name: 'No damping', f: holt(0.1, 0.1, 1), stroke: 'var(--cool)', w: 1.8 },
+]
+const dsvg = document.getElementById('dipsvg'), rateIn = document.getElementById('rate')
+const BEND = 70, FROM = -21, TO = 49
+function drawDip() {
+  const lbwk = +rateIn.value, sl = lbwk / 7
+  document.getElementById('rateOut').textContent = lbwk.toFixed(1) + ' lb/wk'
+  const truth = d => 228 - sl * Math.min(d, BEND)
+  const p = Array.from({ length: BEND + TO + 1 }, (_, d) => ({ d, v: truth(d) }))
+  const ys = DIP.map(m => m.f(p))
+  const flat = truth(BEND)
+  const stat = y => { let min = 0, at = 0, back = null; for (let d = BEND; d < p.length; d++) { const e = y[d] - flat; if (e < min) { min = e; at = d - BEND } } for (let d = BEND + at; d < p.length; d++) if (Math.abs(y[d] - flat) < 0.1) { back = d - BEND; break } return { min, at, back } }
+  const st = ys.map(stat)
+  document.getElementById('dDepth').textContent = st[0].min.toFixed(2) + ' lb'
+  document.getElementById('dDay').textContent = 'day ' + st[0].at
+  document.getElementById('dBack').textContent = st[0].back === null ? 'after day ' + TO : 'day ' + st[0].back
+  document.getElementById('dCmp').textContent = `Without damping the same EMA bottoms out at ${st[2].min.toFixed(2)} lb on day ${st[2].at}${st[2].back === null ? ' and is still off at day ' + TO : ' and takes until day ' + st[2].back + ' to get within 0.1 lb'}. The 7d avg never goes below your weight; it lands on the plateau after 7 days.`
+  const W = dsvg.clientWidth, H = dsvg.clientHeight
+  if (!W) return
+  const L = 40, R = W < 520 ? 12 : 92, T = 10, B = 26
+  const lo = flat + Math.min(-0.6, Math.floor((Math.min(...st.map(x => x.min)) - 0.2) * 2) / 2), hi = flat + Math.max(2, sl * 10)
+  const X = d => L + (d - BEND - FROM) / (TO - FROM) * (W - L - R), Y = v => T + (hi - v) / (hi - lo) * (H - T - B)
+  const step = (hi - lo) > 4 ? 1 : 0.5
+  let g = ''
+  for (let v = Math.ceil((lo - flat) / step) * step; v <= hi - flat + 1e-9; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${Y(flat + v)}" y2="${Y(flat + v)}" stroke="var(--border)" ${Math.abs(v) < 1e-9 ? '' : 'stroke-dasharray="3 4"'}/><text x="${L - 6}" y="${Y(flat + v) + 4}" text-anchor="end">${v > 0 ? '+' : ''}${v.toFixed(step < 1 ? 1 : 0)}</text>`
+  for (let d = -14; d <= TO; d += 7) if (W >= 520 || d % 14 === 0) g += `<text x="${X(BEND + d)}" y="${H - 6}" text-anchor="middle">${d === 0 ? 'day 0' : (d > 0 ? '+' : '') + d}</text>`
+  g += `<path d="${p.filter(q => q.d >= BEND + FROM).map((q, k) => (k ? 'L' : 'M') + X(q.d) + ' ' + Y(q.v)).join('')}" fill="none" stroke="var(--h)" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="5 4"/>`
+  ;[2, 1, 0].forEach(i => { const m = DIP[i]; g += `<path d="${p.filter(q => q.d >= BEND + FROM).map((q, k) => (k ? 'L' : 'M') + X(q.d) + ' ' + Y(ys[i][q.d])).join('')}" fill="none" stroke="${m.stroke}" stroke-width="${m.w}" stroke-linejoin="round"/>` })
+  const mx = X(BEND + st[0].at), my = Y(flat + st[0].min)
+  g += `<line x1="${mx}" x2="${mx}" y1="${Y(flat)}" y2="${my}" stroke="var(--accent)" stroke-width="1"/><circle cx="${mx}" cy="${my}" r="4.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/><text x="${mx + 8}" y="${my + 16}" style="fill:var(--h)">${st[0].min.toFixed(2)} lb</text>`
+  if (W >= 520) {
+    const labs = DIP.map((m, i) => ({ t: m.name, y: Y(ys[i][p.length - 1]) + 4 })).sort((a, b) => a.y - b.y)
+    for (let k = 1; k < labs.length; k++) labs[k].y = Math.max(labs[k].y, labs[k - 1].y + 15)
+    labs.forEach(l => g += `<text x="${W - R + 6}" y="${l.y}">${l.t}</text>`)
+  }
+  dsvg.innerHTML = g
+}
+rateIn.addEventListener('input', drawDip)
+const dro = new ResizeObserver(drawDip); dro.observe(dsvg)
 }
 </script>
 </body>

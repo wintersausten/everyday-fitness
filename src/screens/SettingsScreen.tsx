@@ -81,8 +81,8 @@ export default function SettingsScreen() {
               toward each day&apos;s entry, so a single high or low day barely shifts it. It also
               learns your recent rate of change, so during a steady cut or bulk it stays within a
               few days of your actual trend, about as close as the 7d avg. When your weight levels
-              off, it briefly overshoots (under half a pound, or 0.2 kg, at a typical 1–1.5 lb a
-              week) and settles within about three weeks.
+              off, it overshoots slightly (under half a pound, or 0.2 kg, at a typical 1–1.5 lb a
+              week), deepest about two weeks in, and settles over about a month.
             </p>
             <p>
               <strong>Off</strong> shows your raw logged weights with no smoothing.
