@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import AboutDialog from '../components/AboutDialog.tsx'
 import ConfirmDialog from '../components/ConfirmDialog.tsx'
@@ -14,11 +14,22 @@ import {
   update,
   type InitiativeInput,
 } from '../db/initiatives.ts'
+import {
+  ImportError,
+  backupFilename,
+  csvFilename,
+  describeImport,
+  importBackupFile,
+  readSnapshot,
+  serializeBackup,
+  serializeCsv,
+} from '../db/backup.ts'
 import { latestEntry } from '../db/entries.ts'
 import { getSettings, updateSettings } from '../db/settings.ts'
 import type { DayString, Initiative, Unit } from '../db/types.ts'
 import { MIN_SPAN_PCT, clampMinSpanPct } from '../lib/chartDomain.ts'
-import { formatDayLong } from '../lib/dates.ts'
+import { formatDayLong, todayLocal } from '../lib/dates.ts'
+import { saveFile } from '../lib/saveFile.ts'
 import { displayWeight, fromKg } from '../lib/units.ts'
 
 const UNITS: { key: Unit; label: string }[] = [
@@ -37,6 +48,9 @@ export default function SettingsScreen() {
   const settings = useLiveQuery(getSettings, [])
   const initiatives = useLiveQuery(listInitiatives, [])
   const latest = useLiveQuery(latestEntry, [])
+  // Kept live so the export handlers can build the file synchronously, inside
+  // the tap — iOS's share sheet refuses once an await has eaten the gesture.
+  const snapshot = useLiveQuery(readSnapshot, [])
   const unit: Unit = settings?.displayUnit ?? 'lb'
   const minSpanPct = clampMinSpanPct(settings?.chartMinSpanPct)
   // Translate the % into the user's own scale, e.g. "≈ 11 lb", when we have a weight.
@@ -50,6 +64,38 @@ export default function SettingsScreen() {
   const [deleting, setDeleting] = useState<Initiative | null>(null)
   const [pendingEnd, setPendingEnd] = useState<PendingEnd | null>(null)
   const [aboutOpen, setAboutOpen] = useState(false)
+  const [dataMessage, setDataMessage] = useState<{ kind: 'status' | 'error'; text: string } | null>(
+    null,
+  )
+  const fileInput = useRef<HTMLInputElement>(null)
+
+  const exportBackup = () => {
+    if (!snapshot) return
+    setDataMessage(null)
+    void saveFile(serializeBackup(snapshot), backupFilename(todayLocal()), 'application/json')
+  }
+
+  const exportCsv = () => {
+    if (!snapshot) return
+    setDataMessage(null)
+    void saveFile(serializeCsv(snapshot.entries, unit), csvFilename(todayLocal()), 'text/csv')
+  }
+
+  const importPicked = async (file: File | undefined) => {
+    if (!file) return
+    setDataMessage(null)
+    try {
+      const result = await importBackupFile(file)
+      setDataMessage({ kind: 'status', text: describeImport(result) })
+    } catch (err) {
+      const text =
+        err instanceof ImportError ? err.message : 'Import failed — nothing was changed.'
+      setDataMessage({ kind: 'error', text })
+    } finally {
+      // Let the same file be picked again after fixing it.
+      if (fileInput.current) fileInput.current.value = ''
+    }
+  }
 
   const closeForm = () => {
     setEditing(null)
@@ -178,6 +224,62 @@ export default function SettingsScreen() {
         <button type="button" className="add-button" onClick={() => setEditing('new')}>
           New initiative
         </button>
+      </section>
+
+      <section className="settings-section">
+        <h2 className="settings-heading">
+          Data
+          <InfoTip label="About backups" title="Backups">
+            <p>
+              Your weigh-ins live only on this device. Deleting the app from your home screen
+              deletes them too, so export a backup first.
+            </p>
+            <p>
+              <strong>Backup</strong> saves everything — entries, initiatives, and settings — and
+              can be imported back. <strong>CSV</strong> is entries only, for spreadsheets.
+            </p>
+            <p>
+              Importing merges: nothing here is deleted, and where both have the same day or
+              initiative, the more recently edited one wins.
+            </p>
+          </InfoTip>
+        </h2>
+        <div className="data-actions">
+          <button
+            type="button"
+            className="history-row"
+            disabled={!snapshot}
+            onClick={exportBackup}
+          >
+            Export backup
+          </button>
+          <button type="button" className="history-row" disabled={!snapshot} onClick={exportCsv}>
+            Export CSV
+          </button>
+          <button
+            type="button"
+            className="history-row"
+            onClick={() => fileInput.current?.click()}
+          >
+            Import backup
+          </button>
+          <input
+            ref={fileInput}
+            type="file"
+            accept="application/json,.json"
+            aria-label="Backup file"
+            hidden
+            onChange={(e) => void importPicked(e.target.files?.[0])}
+          />
+        </div>
+        {dataMessage && (
+          <p
+            role={dataMessage.kind === 'error' ? 'alert' : 'status'}
+            className={dataMessage.kind === 'error' ? 'input-error data-message' : 'settings-hint data-message'}
+          >
+            {dataMessage.text}
+          </p>
+        )}
       </section>
 
       <section className="settings-section">

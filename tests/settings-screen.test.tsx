@@ -6,6 +6,7 @@ import { db } from '../src/db/db.ts'
 import { upsertEntry } from '../src/db/entries.ts'
 import { create } from '../src/db/initiatives.ts'
 import { getSettings } from '../src/db/settings.ts'
+import { serializeBackup } from '../src/db/backup.ts'
 import { addDays, formatDayLong, todayLocal } from '../src/lib/dates.ts'
 import { KG_PER_LB } from '../src/lib/units.ts'
 
@@ -169,5 +170,35 @@ describe('SettingsScreen', () => {
     await waitFor(() => expect(screen.queryByText('Cut')).toBeNull())
     expect(await db.initiatives.count()).toBe(0)
     expect(await db.entries.count()).toBe(1)
+  })
+
+  it('imports a picked backup file and reports what came in', async () => {
+    const text = serializeBackup({
+      entries: [
+        { date: '2026-07-10', weightKg: 82, entered: { value: 82, unit: 'kg' }, createdAt: 1, updatedAt: 1 },
+        { date: '2026-07-11', weightKg: 81.5, entered: { value: 81.5, unit: 'kg' }, createdAt: 1, updatedAt: 1 },
+      ],
+      initiatives: [],
+      settings: { id: 'app', displayUnit: 'kg', smoothing: 'ema', chartMinSpanPct: 5, updatedAt: 1 },
+    })
+    render(<SettingsScreen />)
+    const input = await screen.findByLabelText('Backup file')
+    const file = new File([text], 'everyday-fitness-backup-2026-07-12.json', { type: 'application/json' })
+    fireEvent.change(input, { target: { files: [file] } })
+
+    // (The chart-scale <output> is also role=status, so match by text.)
+    await screen.findByText('Imported: 2 entries, 0 initiatives.')
+    expect(await db.entries.count()).toBe(2)
+    await screen.findByRole('radio', { name: 'Kilograms (kg)', checked: true })
+  })
+
+  it('shows an import error inline and writes nothing', async () => {
+    render(<SettingsScreen />)
+    const input = await screen.findByLabelText('Backup file')
+    fireEvent.change(input, { target: { files: [new File(['{"app":"nope"}'], 'x.json')] } })
+
+    const alert = await screen.findByRole('alert')
+    expect(alert.textContent).toBe('That file isn’t an Everyday Fitness backup.')
+    expect(await db.entries.count()).toBe(0)
   })
 })

@@ -771,6 +771,17 @@ body {
   margin: 0 0 12px;
 }
 
+/* Export / import rows: same list-row treatment as the initiative list. */
+.data-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.data-message {
+  margin: 12px 0 0;
+}
+
 /* Slider setting: label + live value, the track, then end captions. */
 .range-setting-row {
   display: flex;
