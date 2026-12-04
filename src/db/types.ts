@@ -39,5 +39,7 @@ export interface Settings {
   id: 'app' // singleton row
   displayUnit: Unit // default 'lb'
   smoothing: SmoothingMode // default 'ma7'
+  /** Chart Y-axis minimum span, % of body weight (1–10). Added after v1 — may be absent on old rows. */
+  chartMinSpanPct: number // default 5
   updatedAt: number
 }

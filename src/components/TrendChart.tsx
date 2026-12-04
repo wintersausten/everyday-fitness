@@ -11,6 +11,7 @@ import {
   YAxis,
 } from 'recharts'
 import type { DayString, Entry, Goal, SmoothingMode, Unit } from '../db/types.ts'
+import { computeYViewport } from '../lib/chartDomain.ts'
 import { dayToLocalDate } from '../lib/dates.ts'
 import type { StatPoint } from '../lib/stats.ts'
 import { fromKg, roundToDisplay } from '../lib/units.ts'
@@ -36,6 +37,8 @@ interface TrendChartProps {
   showGoalDate?: boolean
   /** Initiative spans to shade — All-data scope only. */
   chapters?: Chapter[]
+  /** Minimum Y span as % of weight (Settings → Chart scale). */
+  minSpanPct?: number
 }
 
 function formatTick(t: number): string {
@@ -102,6 +105,7 @@ export default function TrendChart({
   goal,
   showGoalDate,
   chapters,
+  minSpanPct,
 }: TrendChartProps) {
   // Draw the line in once on mount (§6), then switch off so a range/smoothing
   // change re-renders instantly instead of re-animating. Honors reduced-motion.
@@ -127,6 +131,15 @@ export default function TrendChart({
     raw: fromKg(entry.weightKg, unit),
     trend: fromKg(trend[i].kg, unit),
   }))
+
+  // Floor the visible span so small wobbles don't fill the card, and keep the
+  // goal in view (see chartDomain.ts).
+  const goalY = goal ? fromKg(goal.targetWeightKg, unit) : null
+  const yView = computeYViewport(
+    data.flatMap((d) => (smoothed ? [d.raw, d.trend] : [d.raw])),
+    goalY,
+    minSpanPct,
+  )
 
   // Skip chapters entirely outside the plotted span; ifOverflow="hidden"
   // clips partially-outside bands to the chart area.
@@ -172,9 +185,9 @@ export default function TrendChart({
             )
           })}
           {/* Goal is a target, not a data series (§7): dashed line in --ink. */}
-          {goal && (
+          {goalY !== null && (
             <ReferenceLine
-              y={fromKg(goal.targetWeightKg, unit)}
+              y={goalY}
               ifOverflow="extendDomain"
               stroke="var(--ink)"
               strokeDasharray="4 4"
@@ -199,7 +212,9 @@ export default function TrendChart({
             fontSize={12}
           />
           <YAxis
-            domain={['auto', 'auto']}
+            domain={yView.domain}
+            ticks={yView.ticks}
+            interval={0}
             tickFormatter={(v: number) => String(roundToDisplay(v))}
             stroke="var(--border)"
             tick={{ fill: 'var(--text-muted)' }}

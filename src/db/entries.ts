@@ -35,6 +35,11 @@ export function listEntriesDesc(): Promise<Entry[]> {
   return db.entries.orderBy('date').reverse().toArray()
 }
 
+/** The most recent entry, if any. */
+export function latestEntry(): Promise<Entry | undefined> {
+  return db.entries.orderBy('date').last()
+}
+
 /** All entries, oldest day first — the chart/stats scope order. */
 export function listEntriesAsc(): Promise<Entry[]> {
   return db.entries.orderBy('date').toArray()

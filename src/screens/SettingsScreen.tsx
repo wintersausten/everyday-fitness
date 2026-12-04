@@ -14,10 +14,12 @@ import {
   update,
   type InitiativeInput,
 } from '../db/initiatives.ts'
+import { latestEntry } from '../db/entries.ts'
 import { getSettings, updateSettings } from '../db/settings.ts'
 import type { DayString, Initiative, Unit } from '../db/types.ts'
+import { MIN_SPAN_PCT, clampMinSpanPct } from '../lib/chartDomain.ts'
 import { formatDayLong } from '../lib/dates.ts'
-import { displayWeight } from '../lib/units.ts'
+import { displayWeight, fromKg } from '../lib/units.ts'
 
 const UNITS: { key: Unit; label: string }[] = [
   { key: 'lb', label: 'Pounds (lb)' },
@@ -34,7 +36,14 @@ interface PendingEnd {
 export default function SettingsScreen() {
   const settings = useLiveQuery(getSettings, [])
   const initiatives = useLiveQuery(listInitiatives, [])
+  const latest = useLiveQuery(latestEntry, [])
   const unit: Unit = settings?.displayUnit ?? 'lb'
+  const minSpanPct = clampMinSpanPct(settings?.chartMinSpanPct)
+  // Translate the % into the user's own scale, e.g. "≈ 11 lb", when we have a weight.
+  const minSpanAbs = latest ? (fromKg(latest.weightKg, unit) * minSpanPct) / 100 : null
+  const minSpanText =
+    `${minSpanPct}% of body weight` +
+    (minSpanAbs !== null ? ` · ≈ ${minSpanAbs < 10 ? minSpanAbs.toFixed(1) : Math.round(minSpanAbs)} ${unit}` : '')
 
   // 'new' opens an empty form; an Initiative opens it prefilled for editing.
   const [editing, setEditing] = useState<'new' | Initiative | null>(null)
@@ -89,6 +98,43 @@ export default function SettingsScreen() {
           value={settings?.smoothing ?? 'ma7'}
           onChange={(next) => void updateSettings({ smoothing: next })}
         />
+      </section>
+
+      <section className="settings-section">
+        <h2 className="settings-heading">
+          Chart scale
+          <InfoTip label="About chart scale" title="Chart scale">
+            <p>
+              The smallest weight range the dashboard chart will show. A wider range keeps
+              normal day-to-day swings looking small; a narrower one zooms in on detail.
+            </p>
+            <p>
+              The chart still zooms out further when your data or goal needs more room.
+            </p>
+          </InfoTip>
+        </h2>
+        <div className="range-setting">
+          <div className="range-setting-row">
+            <label htmlFor="chart-min-span">Minimum range</label>
+            <output htmlFor="chart-min-span" className="range-setting-value">
+              {minSpanText}
+            </output>
+          </div>
+          <input
+            id="chart-min-span"
+            type="range"
+            min={MIN_SPAN_PCT.min}
+            max={MIN_SPAN_PCT.max}
+            step={1}
+            value={minSpanPct}
+            aria-valuetext={minSpanText}
+            onChange={(e) => void updateSettings({ chartMinSpanPct: Number(e.target.value) })}
+          />
+          <div className="range-setting-ends" aria-hidden="true">
+            <span>Zoomed in</span>
+            <span>Zoomed out</span>
+          </div>
+        </div>
       </section>
 
       <section className="settings-section">
