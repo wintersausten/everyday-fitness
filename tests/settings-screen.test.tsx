@@ -13,6 +13,9 @@ afterEach(cleanup)
 
 async function openNewInitiativeForm() {
   render(<SettingsScreen />)
+  // The form checks overlaps against the live-query list; wait until it holds
+  // every stored initiative, or a slow query makes Save miss the conflict.
+  for (const { name } of await db.initiatives.toArray()) await screen.findByText(name)
   fireEvent.click(await screen.findByRole('button', { name: 'New initiative' }))
   return screen.getByRole('dialog', { name: 'New initiative' })
 }
