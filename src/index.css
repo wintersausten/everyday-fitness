@@ -924,6 +924,229 @@ body {
   align-self: center;
 }
 
+/* Settings → Data (BACKUP.md §12.1). */
+.data-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.data-row {
+  font-weight: 500;
+  color: var(--text-h);
+}
+
+.data-row:disabled {
+  opacity: 0.6;
+}
+
+.data-error {
+  margin-top: 12px;
+}
+
+.data-status {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  font-size: 14px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Back up / CSV / restore sheets: prepare, review, then act. */
+.sheet--scroll {
+  max-height: 90svh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.sheet-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sheet-body p {
+  margin: 0;
+}
+
+.sheet-summary {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-h);
+  margin: 0;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.sheet-note {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin: 0;
+  text-align: center;
+}
+
+/* Needs a decision, not an error: neutral surface, never red (§2). */
+.sheet-warning {
+  font-size: 14px;
+  color: var(--text-h);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 12px 14px;
+}
+
+.sheet-warning p,
+.sheet-warning ul {
+  margin: 0;
+}
+
+.sheet-warning ul {
+  padding-left: 18px;
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.sheet-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+/* Primary (§8): the sheet's one accent. */
+.primary-button {
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 600;
+  min-height: 48px;
+  color: #fff;
+  background: var(--accent);
+  border: none;
+  border-radius: var(--r-md);
+  padding: 12px 24px;
+  transition: background var(--dur-micro) var(--ease-out);
+}
+
+.primary-button:active {
+  background: var(--accent-press);
+}
+
+.primary-button:disabled {
+  opacity: 0.45;
+}
+
+.secondary-button {
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 500;
+  min-height: 44px;
+  color: var(--text-h);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 10px 16px;
+}
+
+.secondary-button:disabled,
+.cancel-button:disabled {
+  opacity: 0.45;
+}
+
+/* Restore preview (BACKUP.md §12.2). */
+.restore-summary {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 12px;
+  margin: 0;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.restore-summary dt {
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+.restore-summary dd {
+  margin: 0;
+}
+
+.restore-changes {
+  font-size: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 10px 14px;
+}
+
+.restore-changes summary {
+  min-height: 24px;
+  color: var(--text-h);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.restore-changes ul {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 40svh;
+  overflow-y: auto;
+}
+
+.restore-changes li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.restore-values {
+  color: var(--text-h);
+  white-space: nowrap;
+}
+
+.restore-notes {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.restore-choice {
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 4px 12px 8px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.restore-choice legend {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  padding: 0 6px;
+}
+
 /* Tab bar (§8): text-only, top hairline, overline labels — nav's athletic moment. */
 .tab-bar {
   position: fixed;

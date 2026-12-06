@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import AboutDialog from '../components/AboutDialog.tsx'
 import ConfirmDialog from '../components/ConfirmDialog.tsx'
+import DataSection from '../components/DataSection.tsx'
 import InfoTip from '../components/InfoTip.tsx'
 import InitiativeForm from '../components/InitiativeForm.tsx'
 import SmoothingToggle from '../components/SmoothingToggle.tsx'
@@ -179,6 +180,8 @@ export default function SettingsScreen() {
           New initiative
         </button>
       </section>
+
+      <DataSection unit={unit} />
 
       <section className="settings-section">
         <h2 className="settings-heading">About</h2>

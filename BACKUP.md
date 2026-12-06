@@ -210,8 +210,11 @@ Format choices:
 - **`checksum`**: SHA-256 of the canonical JSON of `data` (sorted keys, no
   whitespace, ECMAScript number formatting, the RFC 8785 approach). Because it
   hashes canonical content rather than file bytes, re-indenting the file in an
-  editor doesn't break it. Changing a value does. Computed with
-  `crypto.subtle`, so no dependency.
+  editor doesn't break it. Changing a value does. Computed by a small pure-JS
+  SHA-256 (`canonical.ts`, cross-checked against Node's crypto in tests), not
+  `crypto.subtle`: that only exists in secure contexts, so it would fail when
+  testing on a phone over plain-http LAN, and it's async, which the
+  synchronous parse/verify path doesn't want.
 - **`counts`** is a human-readable summary. It's also a cross-check when the
   checksum is missing.
 - **`exportedBy.build`** is for diagnostics only. No logic ever branches on it.
@@ -489,6 +492,14 @@ home-screen app, Android Chrome tab and installed app, desktop Chrome, desktop
 Safari, Firefox. **This can't be checked in CI or in this container. Someone has
 to do it on real hardware.**
 
+Check first, on the iOS home-screen app: Back up offers **Save or share…**
+(the share sheet), i.e. WebKit's `canShare` accepts the `.json` file. No source
+documents which file types WebKit allows. If it refuses, the home-screen app has
+no way to save a backup (the anchor is off there) and shows "won't let the
+installed app save files". The fix, deferred until this is confirmed: retry the
+same bytes as `text/plain`. The parser ignores the file type, so the restore
+side needs no change beyond the picker (which has no `accept` filter).
+
 ### 10.4 Durability status (Settings → Data)
 - "Last backup: 23 days ago · 12 entries changed since". If the last backup
   wasn't confirmed: "Last backup started…".
@@ -526,9 +537,11 @@ Back up                          → Back up sheet (§10.1)
 Restore from backup              → file picker → preview
 Export spreadsheet (CSV)
 Last backup: 23 days ago · 12 entries changed since
-Storage: protected ✓
-Backups move your data to another device. They don't keep two devices in sync.
+Storage: protected
 ```
+Above the buttons: "Back up to keep a copy of your data or move it to another
+device. Backups don't keep two devices in sync."
+
 
 ### 12.2 Restore preview
 ```
@@ -633,6 +646,9 @@ build.
   Restoring on a new phone mustn't claim that phone was ever backed up.
 - **User-facing words are Back up / Restore**, not Export / Import JSON. It sets
   the right expectation: a backup, not sync.
+- **The restore file picker has no `accept` filter.** Some pickers grey out a
+  `.json` file whose type they don't recognize, which would block a restore.
+  Picking the wrong file costs one clear error message from the parser.
 
 ## 16. Known limitations
 - Newer-wins trusts device clocks. A device with a clock years ahead wins every
@@ -643,6 +659,11 @@ build.
 - On the anchor download path, "Last backup" means "handed to the browser",
   not "on disk".
 - `persist()` is advisory, and WebKit may report false even for installed apps.
+- **iOS keeps a home-screen app's data separate from Safari's** (by design:
+  WebKit bug 181849). Data logged in a Safari tab doesn't appear in the app
+  after "Add to Home Screen", and vice versa; it is still in Safari. Moving it
+  is a back up in one and a restore in the other (S3). Likewise, "open it in
+  Safari" is never a fix for the home-screen app: it would show different data.
 
 ## 17. Module layout
 ```
@@ -659,8 +680,10 @@ src/backup/
   commit.ts      rw transaction: re-plan, fingerprint check, write
   lastBackup.ts  device-local "Last backup" marker (localStorage)
   csv.ts
-src/lib/files.ts       saveFile (picker / share / anchor), pickFile
-src/components/BackupSheet.tsx, RestorePreview.tsx
+src/lib/files.ts       availableMethods + deliverFile (picker / share / anchor)
+src/components/DataSection.tsx    Settings → Data: buttons, file pick, status lines
+src/components/ExportSheet.tsx    prepare-then-deliver sheet (Back up and CSV)
+src/components/RestorePreview.tsx preview → commit → done
 ```
 `src/db/*` repositories stay the only writers for normal app flows.
 `backup/commit.ts` is the only other module that writes, and only through

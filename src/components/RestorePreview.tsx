@@ -60,9 +60,11 @@ function describeSettings(raw: unknown): string {
   return `${s.displayUnit} · ${SMOOTHING_LABELS[s.smoothing] ?? s.smoothing} · chart ${clampMinSpanPct(s.chartMinSpanPct)}%`
 }
 
-function summaryParts(s: TableSummary, noun: [string, string]): string {
+/** One summary row, e.g. "12 added · 3 changed · 199 already here". The row label names the table. */
+function summaryParts(s: TableSummary): string {
   const parts = [
-    s.insert > 0 && `${plural(s.insert, noun[0], noun[1])} added`,
+    s.insert > 0 && `${s.insert} added`,
+    s.update > 0 && `${s.update} changed`,
     s.unchanged + s.duplicate > 0 && `${s.unchanged + s.duplicate} already here`,
     s.keepLocal > 0 && `${s.keepLocal} kept (newer here)`,
   ].filter(Boolean)
@@ -206,8 +208,8 @@ function PlanDetails({
   const acceptedFromBackup = new Set(
     plan.records.filter((r) => r.action === 'insert' || r.action === 'update').map((r) => r.incoming),
   )
-  const entriesLine = summaryParts(plan.summary.entries, ['entry', 'entries'])
-  const initiativesLine = summaryParts(plan.summary.initiatives, ['initiative', 'initiatives'])
+  const entriesLine = summaryParts(plan.summary.entries)
+  const initiativesLine = summaryParts(plan.summary.initiatives)
 
   return (
     <>
@@ -220,7 +222,6 @@ function PlanDetails({
             <dd>
               {[
                 initiativesLine,
-                changedInitiatives.length > 0 && `${changedInitiatives.length} updated from backup`,
                 conflicts.length > 0 && `${conflicts.length} skipped`,
               ]
                 .filter(Boolean)
@@ -269,12 +270,12 @@ function PlanDetails({
       {conflicts.length > 0 && (
         <ul className="restore-notes">
           {conflicts.map((r) => {
-            const mine = r.incoming as Initiative
+            const skipped = r.incoming as Initiative
             const other = r.conflictWith as Initiative
             const where = acceptedFromBackup.has(r.conflictWith) ? 'from this backup' : 'on this device'
             return (
               <li key={r.key}>
-                Skipped ‘{mine.name}’ ({formatSpan(mine)}): overlaps ‘{other.name}’ ({formatSpan(other)}){' '}
+                Skipped ‘{skipped.name}’ ({formatSpan(skipped)}): overlaps ‘{other.name}’ ({formatSpan(other)}){' '}
                 {where}.
               </li>
             )
