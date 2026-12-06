@@ -15,6 +15,8 @@ export interface LastBackup {
 }
 
 const KEY = 'everyday-fitness:lastBackup:v1'
+/** When the backup reminder was last quieted: "Not now", or a completed restore. */
+const QUIET_KEY = 'everyday-fitness:backupNudgeQuiet:v1'
 const METHODS: readonly DeliveryMethod[] = ['save-picker', 'share', 'download']
 const listeners = new Set<() => void>()
 
@@ -72,17 +74,42 @@ export function recordLastBackup(backup: LastBackup): void {
 export function clearLastBackup(): void {
   try {
     storage()?.removeItem(KEY)
+    storage()?.removeItem(QUIET_KEY)
   } catch {
     // ignore
   }
   notify()
 }
 
-/** For useSyncExternalStore: this tab's writes, plus other tabs via the storage event. */
+/** Raw stored string, for useSyncExternalStore. */
+export function readNudgeQuietRaw(): string | null {
+  try {
+    return storage()?.getItem(QUIET_KEY) ?? null
+  } catch {
+    return null
+  }
+}
+
+export function parseNudgeQuiet(raw: string | null): number | undefined {
+  const at = raw === null || raw.trim() === '' ? NaN : Number(raw)
+  return Number.isFinite(at) ? at : undefined
+}
+
+/** Restart the reminder's clock: after "Not now", or once a restore completes. */
+export function quietBackupNudge(at: number = Date.now()): void {
+  try {
+    storage()?.setItem(QUIET_KEY, String(at))
+  } catch {
+    // The reminder just comes back sooner.
+  }
+  notify()
+}
+
+/** For useSyncExternalStore: this tab's writes (marker and reminder), plus other tabs via the storage event. */
 export function subscribeLastBackup(listener: () => void): () => void {
   listeners.add(listener)
   const onStorage = (e: StorageEvent) => {
-    if (e.key === KEY || e.key === null) listener()
+    if (e.key === KEY || e.key === QUIET_KEY || e.key === null) listener()
   }
   globalThis.addEventListener?.('storage', onStorage)
   return () => {

@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ChangeEvent } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { csvFileName, toCsv } from '../backup/csv.ts'
-import { prepareBackup } from '../backup/export.ts'
-import { parseLastBackup, readLastBackupRaw, recordLastBackup, subscribeLastBackup } from '../backup/lastBackup.ts'
+import { parseLastBackup, readLastBackupRaw, subscribeLastBackup } from '../backup/lastBackup.ts'
 import { readBackupFile, type IncomingBackup } from '../backup/parse.ts'
 import { countEntriesChangedSince, listEntriesAsc } from '../db/entries.ts'
 import { getSettings } from '../db/settings.ts'
 import type { Unit } from '../db/types.ts'
 import { daysAgoLabel, formatLocalDay } from '../lib/dates.ts'
+import BackupSheet from './BackupSheet.tsx'
 import ExportSheet, { type PreparedExport } from './ExportSheet.tsx'
 import RestorePreview from './RestorePreview.tsx'
 
@@ -16,22 +16,6 @@ function plural(n: number, one: string, many: string): string {
 }
 
 // Module-level so ExportSheet gets a stable `prepare` and runs it once per opening.
-async function prepareBackupExport(): Promise<PreparedExport> {
-  const backup = await prepareBackup()
-  const { entries, initiatives, settings } = backup.counts
-  const contents = [
-    plural(entries, 'entry', 'entries'),
-    plural(initiatives, 'initiative', 'initiatives'),
-    settings > 0 && 'settings',
-  ].filter(Boolean)
-  return {
-    file: new File([backup.text], backup.fileName, { type: 'application/json' }),
-    summary: `Ready: ${contents.join(' · ')}`,
-    note: 'Checked: restoring this file brings back everything on this device.',
-    problems: backup.problems,
-  }
-}
-
 async function prepareCsvExport(): Promise<PreparedExport> {
   const [entries, settings] = await Promise.all([listEntriesAsc(), getSettings()])
   const unit = settings.displayUnit
@@ -152,17 +136,7 @@ export default function DataSection({ unit }: { unit: Unit }) {
         />
       )}
       {/* After the preview, so "Back up this device first" opens on top of it. */}
-      {sheet === 'backup' && (
-        <ExportSheet
-          title="Back up"
-          prepare={prepareBackupExport}
-          onDelivered={({ method, confirmed }) => {
-            recordLastBackup({ at: Date.now(), method, confirmed })
-            setSheet(null)
-          }}
-          onClose={() => setSheet(null)}
-        />
-      )}
+      {sheet === 'backup' && <BackupSheet onClose={() => setSheet(null)} />}
       {sheet === 'csv' && (
         <ExportSheet
           title="Export spreadsheet"

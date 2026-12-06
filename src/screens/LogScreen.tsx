@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
+import BackupReminder from '../components/BackupReminder.tsx'
 import DayPicker from '../components/DayPicker.tsx'
 import WeightInput from '../components/WeightInput.tsx'
 import { getEntry, upsertEntry } from '../db/entries.ts'
@@ -60,6 +61,7 @@ export default function LogScreen() {
   return (
     <main className="screen">
       <h1>Log</h1>
+      <BackupReminder />
       <form className="log-form" onSubmit={handleSubmit}>
         <DayPicker day={selectedDay} onChange={changeDay} />
         <WeightInput

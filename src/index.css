@@ -965,6 +965,29 @@ body {
   border: 0;
 }
 
+/* Backup reminder (BACKUP.md §14-F): quiet card above the Log form, no accent. */
+.backup-reminder {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--text-h);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 12px 14px;
+}
+
+.backup-reminder p {
+  margin: 0;
+}
+
+.backup-reminder-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 /* Back up / CSV / restore sheets: prepare, review, then act. */
 .sheet--scroll {
   max-height: 90svh;

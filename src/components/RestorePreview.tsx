@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { commitRestore, PlanChangedError, previewRestore } from '../backup/commit.ts'
+import { quietBackupNudge } from '../backup/lastBackup.ts'
 import type { IncomingBackup } from '../backup/parse.ts'
 import {
   choiceKey,
@@ -86,7 +87,11 @@ export default function RestorePreview({ backup, unit, onBackUpFirst, onClose }:
     if (!plan) return
     setPhase({ kind: 'restoring' })
     commitRestore(backup, plan, choices).then(
-      (written) => setPhase({ kind: 'done', plan: written }),
+      (written) => {
+        // This device's data is now in a file the user has: restart the reminder's clock.
+        quietBackupNudge()
+        setPhase({ kind: 'done', plan: written })
+      },
       (err: unknown) => {
         if (err instanceof PlanChangedError) setPhase({ kind: 'review', notice: err.message })
         else setPhase({ kind: 'failed', message: err instanceof Error ? err.message : String(err) })

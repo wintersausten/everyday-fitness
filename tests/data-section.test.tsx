@@ -5,7 +5,7 @@ import DataSection from '../src/components/DataSection.tsx'
 import SettingsScreen from '../src/screens/SettingsScreen.tsx'
 import { toCsv } from '../src/backup/csv.ts'
 import { serializeBackup } from '../src/backup/export.ts'
-import { recordLastBackup } from '../src/backup/lastBackup.ts'
+import { parseNudgeQuiet, readNudgeQuietRaw, recordLastBackup } from '../src/backup/lastBackup.ts'
 import { readSnapshot } from '../src/backup/snapshot.ts'
 import { db } from '../src/db/db.ts'
 import { listEntriesAsc } from '../src/db/entries.ts'
@@ -104,6 +104,8 @@ describe('Settings → Data', () => {
     fireEvent.click(await within(preview).findByRole('button', { name: 'Restore 4 changes' }))
     await within(preview).findByText('Restored 4 changes.')
     expect(await readSnapshot()).toEqual(before)
+    // The restored data is in a file the user has, so the reminder's clock restarts.
+    expect(parseNudgeQuiet(readNudgeQuietRaw())).toBeGreaterThan(Date.now() - 60_000)
     // The live preview re-plans to zero changes after the write; Done keeps the written count.
     await act(() => new Promise((resolve) => setTimeout(resolve, 50)))
     within(preview).getByText('Restored 4 changes.')

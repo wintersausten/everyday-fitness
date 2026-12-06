@@ -510,6 +510,19 @@ side needs no change beyond the picker (which has no `accept` filter).
   slice 8 and doesn't exist yet; both land with it.
 - Whether to add proactive reminders outside Settings is decision §14-F.
 
+### 10.5 Backup reminder (§14-F)
+A quiet card at the top of the Log screen (`BackupReminder`, rule in
+`backup/nudge.ts`): "Your N entries are only saved in this browser. Back up to
+keep a copy." or "Last backup 34 days ago · 12 entries changed since." with
+**Back up** (opens the Back up sheet in place) and **Not now**.
+- Shown when 30+ days have passed since the baseline **and** 7+ entries have
+  changed since it.
+- Baseline = the latest of: last backup, last "Not now", last completed restore
+  (that data is already in a file). With none, the oldest entry's `createdAt`.
+- "Not now" and restores are stored device-locally beside the "Last backup"
+  marker (localStorage, never in backups). They don't count as a backup in the
+  status line.
+
 ---
 
 ## 11. CSV (export only)
@@ -678,12 +691,15 @@ src/backup/
   parse.ts       bytes → IncomingData | FileError (size, UTF-8, JSON, envelope, checksum, upgrade, validate)
   plan.ts        PURE: (local, incoming, choices) → ImportPlan
   commit.ts      rw transaction: re-plan, fingerprint check, write
-  lastBackup.ts  device-local "Last backup" marker (localStorage)
+  lastBackup.ts  device-local "Last backup" marker + reminder quiet time (localStorage)
+  nudge.ts       PURE: when the backup reminder shows
   csv.ts
 src/lib/files.ts       availableMethods + deliverFile (picker / share / anchor)
 src/components/DataSection.tsx    Settings → Data: buttons, file pick, status lines
 src/components/ExportSheet.tsx    prepare-then-deliver sheet (Back up and CSV)
 src/components/RestorePreview.tsx preview → commit → done
+src/components/BackupSheet.tsx    Back up sheet: ExportSheet + records "Last backup"
+src/components/BackupReminder.tsx Log-screen reminder (§10.5)
 ```
 `src/db/*` repositories stay the only writers for normal app flows.
 `backup/commit.ts` is the only other module that writes, and only through
