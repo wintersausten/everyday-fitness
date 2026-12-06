@@ -1,0 +1,1286 @@
+{
+  "app": "everyday-fitness",
+  "kind": "backup",
+  "formatVersion": 1,
+  "exportedAt": "2026-07-15T23:04:00.000Z",
+  "exportedBy": {
+    "build": "2026-07-15.fixture"
+  },
+  "about": "Everyday Fitness backup. Restore it in the app: Settings → Data → Restore from backup. weightKg is the canonical weight; 'entered' is exactly what was typed.",
+  "counts": {
+    "entries": 122,
+    "initiatives": 2,
+    "settings": 1
+  },
+  "checksum": {
+    "algorithm": "SHA-256",
+    "of": "canonical-json(data)",
+    "value": "23ad8dcb87b9e39380011a07f5b6837265d31ae4f95feb812411a54183d2adb4"
+  },
+  "data": {
+    "entries": [
+      {
+        "date": "2026-03-01",
+        "weightKg": 87.271171988,
+        "entered": {
+          "value": 192.4,
+          "unit": "lb"
+        },
+        "createdAt": 1772368200000,
+        "updatedAt": 1772368200000
+      },
+      {
+        "date": "2026-03-02",
+        "weightKg": 86.99901656600001,
+        "entered": {
+          "value": 191.8,
+          "unit": "lb"
+        },
+        "createdAt": 1772454600000,
+        "updatedAt": 1781078400000
+      },
+      {
+        "date": "2026-03-03",
+        "weightKg": 87.407249699,
+        "entered": {
+          "value": 192.7,
+          "unit": "lb"
+        },
+        "createdAt": 1772541000000,
+        "updatedAt": 1772541000000
+      },
+      {
+        "date": "2026-03-04",
+        "weightKg": 87.361890462,
+        "entered": {
+          "value": 192.6,
+          "unit": "lb"
+        },
+        "createdAt": 1772627400000,
+        "updatedAt": 1772627400000
+      },
+      {
+        "date": "2026-03-06",
+        "weightKg": 87.271171988,
+        "entered": {
+          "value": 192.4,
+          "unit": "lb"
+        },
+        "createdAt": 1772800200000,
+        "updatedAt": 1772800200000
+      },
+      {
+        "date": "2026-03-07",
+        "weightKg": 87.452608936,
+        "entered": {
+          "value": 192.8,
+          "unit": "lb"
+        },
+        "createdAt": 1772886600000,
+        "updatedAt": 1772886600000
+      },
+      {
+        "date": "2026-03-08",
+        "weightKg": 87.407249699,
+        "entered": {
+          "value": 192.7,
+          "unit": "lb"
+        },
+        "createdAt": 1772973000000,
+        "updatedAt": 1772973000000
+      },
+      {
+        "date": "2026-03-09",
+        "weightKg": 87.361890462,
+        "entered": {
+          "value": 192.6,
+          "unit": "lb"
+        },
+        "createdAt": 1773059400000,
+        "updatedAt": 1773059400000
+      },
+      {
+        "date": "2026-03-10",
+        "weightKg": 87.271171988,
+        "entered": {
+          "value": 192.4,
+          "unit": "lb"
+        },
+        "createdAt": 1773145800000,
+        "updatedAt": 1773145800000
+      },
+      {
+        "date": "2026-03-11",
+        "weightKg": 87.225812751,
+        "entered": {
+          "value": 192.3,
+          "unit": "lb"
+        },
+        "createdAt": 1773232200000,
+        "updatedAt": 1773232200000
+      },
+      {
+        "date": "2026-03-12",
+        "weightKg": 87.452608936,
+        "entered": {
+          "value": 192.8,
+          "unit": "lb"
+        },
+        "createdAt": 1773318600000,
+        "updatedAt": 1773318600000
+      },
+      {
+        "date": "2026-03-13",
+        "weightKg": 87.361890462,
+        "entered": {
+          "value": 192.6,
+          "unit": "lb"
+        },
+        "createdAt": 1773405000000,
+        "updatedAt": 1773405000000
+      },
+      {
+        "date": "2026-03-15",
+        "weightKg": 87.271171988,
+        "entered": {
+          "value": 192.4,
+          "unit": "lb"
+        },
+        "createdAt": 1773577800000,
+        "updatedAt": 1773577800000
+      },
+      {
+        "date": "2026-03-16",
+        "weightKg": 87.225812751,
+        "entered": {
+          "value": 192.3,
+          "unit": "lb"
+        },
+        "createdAt": 1773664200000,
+        "updatedAt": 1773664200000
+      },
+      {
+        "date": "2026-03-17",
+        "weightKg": 87.407249699,
+        "entered": {
+          "value": 192.7,
+          "unit": "lb"
+        },
+        "createdAt": 1773750600000,
+        "updatedAt": 1773750600000
+      },
+      {
+        "date": "2026-03-18",
+        "weightKg": 87.361890462,
+        "entered": {
+          "value": 192.6,
+          "unit": "lb"
+        },
+        "createdAt": 1773837000000,
+        "updatedAt": 1773837000000
+      },
+      {
+        "date": "2026-03-19",
+        "weightKg": 87.316531225,
+        "entered": {
+          "value": 192.5,
+          "unit": "lb"
+        },
+        "createdAt": 1773923400000,
+        "updatedAt": 1773923400000
+      },
+      {
+        "date": "2026-03-20",
+        "weightKg": 87.225812751,
+        "entered": {
+          "value": 192.3,
+          "unit": "lb"
+        },
+        "createdAt": 1774009800000,
+        "updatedAt": 1774009800000
+      },
+      {
+        "date": "2026-03-21",
+        "weightKg": 87.2,
+        "entered": {
+          "value": 87.2,
+          "unit": "kg"
+        },
+        "createdAt": 1774096200000,
+        "updatedAt": 1774096200000
+      },
+      {
+        "date": "2026-03-22",
+        "weightKg": 87.4,
+        "entered": {
+          "value": 87.4,
+          "unit": "kg"
+        },
+        "createdAt": 1774182600000,
+        "updatedAt": 1774182600000
+      },
+      {
+        "date": "2026-03-24",
+        "weightKg": 87.271171988,
+        "entered": {
+          "value": 192.4,
+          "unit": "lb"
+        },
+        "createdAt": 1774355400000,
+        "updatedAt": 1774355400000
+      },
+      {
+        "date": "2026-03-25",
+        "weightKg": 87.225812751,
+        "entered": {
+          "value": 192.3,
+          "unit": "lb"
+        },
+        "createdAt": 1774441800000,
+        "updatedAt": 1774441800000
+      },
+      {
+        "date": "2026-03-26",
+        "weightKg": 87.18045351399999,
+        "entered": {
+          "value": 192.2,
+          "unit": "lb"
+        },
+        "createdAt": 1774528200000,
+        "updatedAt": 1774528200000
+      },
+      {
+        "date": "2026-03-27",
+        "weightKg": 87.361890462,
+        "entered": {
+          "value": 192.6,
+          "unit": "lb"
+        },
+        "createdAt": 1774614600000,
+        "updatedAt": 1774614600000
+      },
+      {
+        "date": "2026-03-28",
+        "weightKg": 87.316531225,
+        "entered": {
+          "value": 192.5,
+          "unit": "lb"
+        },
+        "createdAt": 1774701000000,
+        "updatedAt": 1774701000000
+      },
+      {
+        "date": "2026-03-29",
+        "weightKg": 87.271171988,
+        "entered": {
+          "value": 192.4,
+          "unit": "lb"
+        },
+        "createdAt": 1774787400000,
+        "updatedAt": 1774787400000
+      },
+      {
+        "date": "2026-03-30",
+        "weightKg": 87.18045351399999,
+        "entered": {
+          "value": 192.2,
+          "unit": "lb"
+        },
+        "createdAt": 1774873800000,
+        "updatedAt": 1774873800000
+      },
+      {
+        "date": "2026-03-31",
+        "weightKg": 87.13509427700001,
+        "entered": {
+          "value": 192.1,
+          "unit": "lb"
+        },
+        "createdAt": 1774960200000,
+        "updatedAt": 1774960200000
+      },
+      {
+        "date": "2026-04-02",
+        "weightKg": 87.271171988,
+        "entered": {
+          "value": 192.4,
+          "unit": "lb"
+        },
+        "createdAt": 1775133000000,
+        "updatedAt": 1775133000000
+      },
+      {
+        "date": "2026-04-03",
+        "weightKg": 87.225812751,
+        "entered": {
+          "value": 192.3,
+          "unit": "lb"
+        },
+        "createdAt": 1775219400000,
+        "updatedAt": 1775219400000
+      },
+      {
+        "date": "2026-04-04",
+        "weightKg": 87.18045351399999,
+        "entered": {
+          "value": 192.2,
+          "unit": "lb"
+        },
+        "createdAt": 1775305800000,
+        "updatedAt": 1775305800000
+      },
+      {
+        "date": "2026-04-05",
+        "weightKg": 87.13509427700001,
+        "entered": {
+          "value": 192.1,
+          "unit": "lb"
+        },
+        "createdAt": 1775392200000,
+        "updatedAt": 1775392200000
+      },
+      {
+        "date": "2026-04-06",
+        "weightKg": 87.316531225,
+        "entered": {
+          "value": 192.5,
+          "unit": "lb"
+        },
+        "createdAt": 1775478600000,
+        "updatedAt": 1775478600000
+      },
+      {
+        "date": "2026-04-07",
+        "weightKg": 87.271171988,
+        "entered": {
+          "value": 192.4,
+          "unit": "lb"
+        },
+        "createdAt": 1775565000000,
+        "updatedAt": 1775565000000
+      },
+      {
+        "date": "2026-04-08",
+        "weightKg": 87.225812751,
+        "entered": {
+          "value": 192.3,
+          "unit": "lb"
+        },
+        "createdAt": 1775651400000,
+        "updatedAt": 1775651400000
+      },
+      {
+        "date": "2026-04-09",
+        "weightKg": 87.13509427700001,
+        "entered": {
+          "value": 192.1,
+          "unit": "lb"
+        },
+        "createdAt": 1775737800000,
+        "updatedAt": 1775737800000
+      },
+      {
+        "date": "2026-04-11",
+        "weightKg": 87.316531225,
+        "entered": {
+          "value": 192.5,
+          "unit": "lb"
+        },
+        "createdAt": 1775910600000,
+        "updatedAt": 1775910600000
+      },
+      {
+        "date": "2026-04-12",
+        "weightKg": 87.225812751,
+        "entered": {
+          "value": 192.3,
+          "unit": "lb"
+        },
+        "createdAt": 1775997000000,
+        "updatedAt": 1775997000000
+      },
+      {
+        "date": "2026-04-13",
+        "weightKg": 87.18045351399999,
+        "entered": {
+          "value": 192.2,
+          "unit": "lb"
+        },
+        "createdAt": 1776083400000,
+        "updatedAt": 1776083400000
+      },
+      {
+        "date": "2026-04-14",
+        "weightKg": 87.13509427700001,
+        "entered": {
+          "value": 192.1,
+          "unit": "lb"
+        },
+        "createdAt": 1776169800000,
+        "updatedAt": 1776169800000
+      },
+      {
+        "date": "2026-04-15",
+        "weightKg": 87.08973504000001,
+        "entered": {
+          "value": 192,
+          "unit": "lb"
+        },
+        "createdAt": 1776256200000,
+        "updatedAt": 1776256200000
+      },
+      {
+        "date": "2026-04-16",
+        "weightKg": 87.271171988,
+        "entered": {
+          "value": 192.4,
+          "unit": "lb"
+        },
+        "createdAt": 1776342600000,
+        "updatedAt": 1776342600000
+      },
+      {
+        "date": "2026-04-17",
+        "weightKg": 87.225812751,
+        "entered": {
+          "value": 192.3,
+          "unit": "lb"
+        },
+        "createdAt": 1776429000000,
+        "updatedAt": 1776429000000
+      },
+      {
+        "date": "2026-04-18",
+        "weightKg": 87.18045351399999,
+        "entered": {
+          "value": 192.2,
+          "unit": "lb"
+        },
+        "createdAt": 1776515400000,
+        "updatedAt": 1776515400000
+      },
+      {
+        "date": "2026-04-20",
+        "weightKg": 87.04437580300001,
+        "entered": {
+          "value": 191.9,
+          "unit": "lb"
+        },
+        "createdAt": 1776688200000,
+        "updatedAt": 1776688200000
+      },
+      {
+        "date": "2026-04-21",
+        "weightKg": 87.271171988,
+        "entered": {
+          "value": 192.4,
+          "unit": "lb"
+        },
+        "createdAt": 1776774600000,
+        "updatedAt": 1776774600000
+      },
+      {
+        "date": "2026-04-22",
+        "weightKg": 87.18045351399999,
+        "entered": {
+          "value": 192.2,
+          "unit": "lb"
+        },
+        "createdAt": 1776861000000,
+        "updatedAt": 1776861000000
+      },
+      {
+        "date": "2026-04-23",
+        "weightKg": 87.13509427700001,
+        "entered": {
+          "value": 192.1,
+          "unit": "lb"
+        },
+        "createdAt": 1776947400000,
+        "updatedAt": 1776947400000
+      },
+      {
+        "date": "2026-04-24",
+        "weightKg": 87.08973504000001,
+        "entered": {
+          "value": 192,
+          "unit": "lb"
+        },
+        "createdAt": 1777033800000,
+        "updatedAt": 1777033800000
+      },
+      {
+        "date": "2026-04-25",
+        "weightKg": 87.04437580300001,
+        "entered": {
+          "value": 191.9,
+          "unit": "lb"
+        },
+        "createdAt": 1777120200000,
+        "updatedAt": 1777120200000
+      },
+      {
+        "date": "2026-04-26",
+        "weightKg": 87.225812751,
+        "entered": {
+          "value": 192.3,
+          "unit": "lb"
+        },
+        "createdAt": 1777206600000,
+        "updatedAt": 1777206600000
+      },
+      {
+        "date": "2026-04-27",
+        "weightKg": 87.18045351399999,
+        "entered": {
+          "value": 192.2,
+          "unit": "lb"
+        },
+        "createdAt": 1777293000000,
+        "updatedAt": 1777293000000
+      },
+      {
+        "date": "2026-04-29",
+        "weightKg": 87.04437580300001,
+        "entered": {
+          "value": 191.9,
+          "unit": "lb"
+        },
+        "createdAt": 1777465800000,
+        "updatedAt": 1777465800000
+      },
+      {
+        "date": "2026-04-30",
+        "weightKg": 86.99901656600001,
+        "entered": {
+          "value": 191.8,
+          "unit": "lb"
+        },
+        "createdAt": 1777552200000,
+        "updatedAt": 1777552200000
+      },
+      {
+        "date": "2026-05-01",
+        "weightKg": 87.225812751,
+        "entered": {
+          "value": 192.3,
+          "unit": "lb"
+        },
+        "createdAt": 1777638600000,
+        "updatedAt": 1777638600000
+      },
+      {
+        "date": "2026-05-02",
+        "weightKg": 87.13509427700001,
+        "entered": {
+          "value": 192.1,
+          "unit": "lb"
+        },
+        "createdAt": 1777725000000,
+        "updatedAt": 1777725000000
+      },
+      {
+        "date": "2026-05-03",
+        "weightKg": 87.08973504000001,
+        "entered": {
+          "value": 192,
+          "unit": "lb"
+        },
+        "createdAt": 1777811400000,
+        "updatedAt": 1777811400000
+      },
+      {
+        "date": "2026-05-04",
+        "weightKg": 87.04437580300001,
+        "entered": {
+          "value": 191.9,
+          "unit": "lb"
+        },
+        "createdAt": 1777897800000,
+        "updatedAt": 1777897800000
+      },
+      {
+        "date": "2026-05-05",
+        "weightKg": 86.99901656600001,
+        "entered": {
+          "value": 191.8,
+          "unit": "lb"
+        },
+        "createdAt": 1777984200000,
+        "updatedAt": 1777984200000
+      },
+      {
+        "date": "2026-05-06",
+        "weightKg": 87.18045351399999,
+        "entered": {
+          "value": 192.2,
+          "unit": "lb"
+        },
+        "createdAt": 1778070600000,
+        "updatedAt": 1778070600000
+      },
+      {
+        "date": "2026-05-08",
+        "weightKg": 87.08973504000001,
+        "entered": {
+          "value": 192,
+          "unit": "lb"
+        },
+        "createdAt": 1778243400000,
+        "updatedAt": 1778243400000
+      },
+      {
+        "date": "2026-05-09",
+        "weightKg": 86.99901656600001,
+        "entered": {
+          "value": 191.8,
+          "unit": "lb"
+        },
+        "createdAt": 1778329800000,
+        "updatedAt": 1778329800000
+      },
+      {
+        "date": "2026-05-10",
+        "weightKg": 86.953657329,
+        "entered": {
+          "value": 191.7,
+          "unit": "lb"
+        },
+        "createdAt": 1778416200000,
+        "updatedAt": 1778416200000
+      },
+      {
+        "date": "2026-05-11",
+        "weightKg": 87.18045351399999,
+        "entered": {
+          "value": 192.2,
+          "unit": "lb"
+        },
+        "createdAt": 1778502600000,
+        "updatedAt": 1778502600000
+      },
+      {
+        "date": "2026-05-12",
+        "weightKg": 87.08973504000001,
+        "entered": {
+          "value": 192,
+          "unit": "lb"
+        },
+        "createdAt": 1778589000000,
+        "updatedAt": 1778589000000
+      },
+      {
+        "date": "2026-05-13",
+        "weightKg": 87.04437580300001,
+        "entered": {
+          "value": 191.9,
+          "unit": "lb"
+        },
+        "createdAt": 1778675400000,
+        "updatedAt": 1778675400000
+      },
+      {
+        "date": "2026-05-14",
+        "weightKg": 86.99901656600001,
+        "entered": {
+          "value": 191.8,
+          "unit": "lb"
+        },
+        "createdAt": 1778761800000,
+        "updatedAt": 1778761800000
+      },
+      {
+        "date": "2026-05-15",
+        "weightKg": 86.953657329,
+        "entered": {
+          "value": 191.7,
+          "unit": "lb"
+        },
+        "createdAt": 1778848200000,
+        "updatedAt": 1778848200000
+      },
+      {
+        "date": "2026-05-17",
+        "weightKg": 87.08973504000001,
+        "entered": {
+          "value": 192,
+          "unit": "lb"
+        },
+        "createdAt": 1779021000000,
+        "updatedAt": 1779021000000
+      },
+      {
+        "date": "2026-05-18",
+        "weightKg": 87.04437580300001,
+        "entered": {
+          "value": 191.9,
+          "unit": "lb"
+        },
+        "createdAt": 1779107400000,
+        "updatedAt": 1779107400000
+      },
+      {
+        "date": "2026-05-19",
+        "weightKg": 86.953657329,
+        "entered": {
+          "value": 191.7,
+          "unit": "lb"
+        },
+        "createdAt": 1779193800000,
+        "updatedAt": 1779193800000
+      },
+      {
+        "date": "2026-05-20",
+        "weightKg": 86.908298092,
+        "entered": {
+          "value": 191.6,
+          "unit": "lb"
+        },
+        "createdAt": 1779280200000,
+        "updatedAt": 1779280200000
+      },
+      {
+        "date": "2026-05-21",
+        "weightKg": 87.13509427700001,
+        "entered": {
+          "value": 192.1,
+          "unit": "lb"
+        },
+        "createdAt": 1779366600000,
+        "updatedAt": 1779366600000
+      },
+      {
+        "date": "2026-05-22",
+        "weightKg": 87.04437580300001,
+        "entered": {
+          "value": 191.9,
+          "unit": "lb"
+        },
+        "createdAt": 1779453000000,
+        "updatedAt": 1779453000000
+      },
+      {
+        "date": "2026-05-23",
+        "weightKg": 86.99901656600001,
+        "entered": {
+          "value": 191.8,
+          "unit": "lb"
+        },
+        "createdAt": 1779539400000,
+        "updatedAt": 1779539400000
+      },
+      {
+        "date": "2026-05-24",
+        "weightKg": 86.953657329,
+        "entered": {
+          "value": 191.7,
+          "unit": "lb"
+        },
+        "createdAt": 1779625800000,
+        "updatedAt": 1779625800000
+      },
+      {
+        "date": "2026-05-26",
+        "weightKg": 87.08973504000001,
+        "entered": {
+          "value": 192,
+          "unit": "lb"
+        },
+        "createdAt": 1779798600000,
+        "updatedAt": 1779798600000
+      },
+      {
+        "date": "2026-05-27",
+        "weightKg": 87.04437580300001,
+        "entered": {
+          "value": 191.9,
+          "unit": "lb"
+        },
+        "createdAt": 1779885000000,
+        "updatedAt": 1779885000000
+      },
+      {
+        "date": "2026-05-28",
+        "weightKg": 86.99901656600001,
+        "entered": {
+          "value": 191.8,
+          "unit": "lb"
+        },
+        "createdAt": 1779971400000,
+        "updatedAt": 1779971400000
+      },
+      {
+        "date": "2026-05-29",
+        "weightKg": 86.908298092,
+        "entered": {
+          "value": 191.6,
+          "unit": "lb"
+        },
+        "createdAt": 1780057800000,
+        "updatedAt": 1780057800000
+      },
+      {
+        "date": "2026-05-30",
+        "weightKg": 86.86293885500001,
+        "entered": {
+          "value": 191.5,
+          "unit": "lb"
+        },
+        "createdAt": 1780144200000,
+        "updatedAt": 1780144200000
+      },
+      {
+        "date": "2026-05-31",
+        "weightKg": 87.08973504000001,
+        "entered": {
+          "value": 192,
+          "unit": "lb"
+        },
+        "createdAt": 1780230600000,
+        "updatedAt": 1780230600000
+      },
+      {
+        "date": "2026-06-01",
+        "weightKg": 86.99901656600001,
+        "entered": {
+          "value": 191.8,
+          "unit": "lb"
+        },
+        "createdAt": 1780317000000,
+        "updatedAt": 1780317000000
+      },
+      {
+        "date": "2026-06-02",
+        "weightKg": 86.86293885500001,
+        "entered": {
+          "value": 191.5,
+          "unit": "lb"
+        },
+        "createdAt": 1780403400000,
+        "updatedAt": 1780403400000
+      },
+      {
+        "date": "2026-06-04",
+        "weightKg": 86.86293885500001,
+        "entered": {
+          "value": 191.5,
+          "unit": "lb"
+        },
+        "createdAt": 1780576200000,
+        "updatedAt": 1780576200000
+      },
+      {
+        "date": "2026-06-05",
+        "weightKg": 86.99901656600001,
+        "entered": {
+          "value": 191.8,
+          "unit": "lb"
+        },
+        "createdAt": 1780662600000,
+        "updatedAt": 1780662600000
+      },
+      {
+        "date": "2026-06-06",
+        "weightKg": 86.86293885500001,
+        "entered": {
+          "value": 191.5,
+          "unit": "lb"
+        },
+        "createdAt": 1780749000000,
+        "updatedAt": 1780749000000
+      },
+      {
+        "date": "2026-06-07",
+        "weightKg": 86.99901656600001,
+        "entered": {
+          "value": 191.8,
+          "unit": "lb"
+        },
+        "createdAt": 1780835400000,
+        "updatedAt": 1780835400000
+      },
+      {
+        "date": "2026-06-08",
+        "weightKg": 86.86293885500001,
+        "entered": {
+          "value": 191.5,
+          "unit": "lb"
+        },
+        "createdAt": 1780921800000,
+        "updatedAt": 1780921800000
+      },
+      {
+        "date": "2026-06-09",
+        "weightKg": 86.99901656600001,
+        "entered": {
+          "value": 191.8,
+          "unit": "lb"
+        },
+        "createdAt": 1781008200000,
+        "updatedAt": 1781008200000
+      },
+      {
+        "date": "2026-06-10",
+        "weightKg": 86.86293885500001,
+        "entered": {
+          "value": 191.5,
+          "unit": "lb"
+        },
+        "createdAt": 1781094600000,
+        "updatedAt": 1781094600000
+      },
+      {
+        "date": "2026-06-11",
+        "weightKg": 86.99901656600001,
+        "entered": {
+          "value": 191.8,
+          "unit": "lb"
+        },
+        "createdAt": 1781181000000,
+        "updatedAt": 1781181000000
+      },
+      {
+        "date": "2026-06-13",
+        "weightKg": 86.99901656600001,
+        "entered": {
+          "value": 191.8,
+          "unit": "lb"
+        },
+        "createdAt": 1781353800000,
+        "updatedAt": 1781353800000
+      },
+      {
+        "date": "2026-06-14",
+        "weightKg": 86.86293885500001,
+        "entered": {
+          "value": 191.5,
+          "unit": "lb"
+        },
+        "createdAt": 1781440200000,
+        "updatedAt": 1781440200000
+      },
+      {
+        "date": "2026-06-15",
+        "weightKg": 86.99901656600001,
+        "entered": {
+          "value": 191.8,
+          "unit": "lb"
+        },
+        "createdAt": 1781526600000,
+        "updatedAt": 1781526600000
+      },
+      {
+        "date": "2026-06-16",
+        "weightKg": 86.86293885500001,
+        "entered": {
+          "value": 191.5,
+          "unit": "lb"
+        },
+        "createdAt": 1781613000000,
+        "updatedAt": 1781613000000
+      },
+      {
+        "date": "2026-06-17",
+        "weightKg": 86.99901656600001,
+        "entered": {
+          "value": 191.8,
+          "unit": "lb"
+        },
+        "createdAt": 1781699400000,
+        "updatedAt": 1781699400000
+      },
+      {
+        "date": "2026-06-18",
+        "weightKg": 86.86293885500001,
+        "entered": {
+          "value": 191.5,
+          "unit": "lb"
+        },
+        "createdAt": 1781785800000,
+        "updatedAt": 1781785800000
+      },
+      {
+        "date": "2026-06-19",
+        "weightKg": 86.99901656600001,
+        "entered": {
+          "value": 191.8,
+          "unit": "lb"
+        },
+        "createdAt": 1781872200000,
+        "updatedAt": 1781872200000
+      },
+      {
+        "date": "2026-06-20",
+        "weightKg": 86.86293885500001,
+        "entered": {
+          "value": 191.5,
+          "unit": "lb"
+        },
+        "createdAt": 1781958600000,
+        "updatedAt": 1781958600000
+      },
+      {
+        "date": "2026-06-22",
+        "weightKg": 86.86293885500001,
+        "entered": {
+          "value": 191.5,
+          "unit": "lb"
+        },
+        "createdAt": 1782131400000,
+        "updatedAt": 1782131400000
+      },
+      {
+        "date": "2026-06-23",
+        "weightKg": 86.99901656600001,
+        "entered": {
+          "value": 191.8,
+          "unit": "lb"
+        },
+        "createdAt": 1782217800000,
+        "updatedAt": 1782217800000
+      },
+      {
+        "date": "2026-06-24",
+        "weightKg": 86.86293885500001,
+        "entered": {
+          "value": 191.5,
+          "unit": "lb"
+        },
+        "createdAt": 1782304200000,
+        "updatedAt": 1782304200000
+      },
+      {
+        "date": "2026-06-25",
+        "weightKg": 86.99901656600001,
+        "entered": {
+          "value": 191.8,
+          "unit": "lb"
+        },
+        "createdAt": 1782390600000,
+        "updatedAt": 1782390600000
+      },
+      {
+        "date": "2026-06-26",
+        "weightKg": 86.86293885500001,
+        "entered": {
+          "value": 191.5,
+          "unit": "lb"
+        },
+        "createdAt": 1782477000000,
+        "updatedAt": 1782477000000
+      },
+      {
+        "date": "2026-06-27",
+        "weightKg": 86.99901656600001,
+        "entered": {
+          "value": 191.8,
+          "unit": "lb"
+        },
+        "createdAt": 1782563400000,
+        "updatedAt": 1782563400000
+      },
+      {
+        "date": "2026-06-28",
+        "weightKg": 86.86293885500001,
+        "entered": {
+          "value": 191.5,
+          "unit": "lb"
+        },
+        "createdAt": 1782649800000,
+        "updatedAt": 1782649800000
+      },
+      {
+        "date": "2026-06-29",
+        "weightKg": 86.99901656600001,
+        "entered": {
+          "value": 191.8,
+          "unit": "lb"
+        },
+        "createdAt": 1782736200000,
+        "updatedAt": 1782736200000
+      },
+      {
+        "date": "2026-07-01",
+        "weightKg": 86.99901656600001,
+        "entered": {
+          "value": 191.8,
+          "unit": "lb"
+        },
+        "createdAt": 1782909000000,
+        "updatedAt": 1782909000000
+      },
+      {
+        "date": "2026-07-02",
+        "weightKg": 86.86293885500001,
+        "entered": {
+          "value": 191.5,
+          "unit": "lb"
+        },
+        "createdAt": 1782995400000,
+        "updatedAt": 1782995400000
+      },
+      {
+        "date": "2026-07-03",
+        "weightKg": 86.99901656600001,
+        "entered": {
+          "value": 191.8,
+          "unit": "lb"
+        },
+        "createdAt": 1783081800000,
+        "updatedAt": 1783081800000
+      },
+      {
+        "date": "2026-07-04",
+        "weightKg": 86.86293885500001,
+        "entered": {
+          "value": 191.5,
+          "unit": "lb"
+        },
+        "createdAt": 1783168200000,
+        "updatedAt": 1783168200000
+      },
+      {
+        "date": "2026-07-05",
+        "weightKg": 86.99901656600001,
+        "entered": {
+          "value": 191.8,
+          "unit": "lb"
+        },
+        "createdAt": 1783254600000,
+        "updatedAt": 1783254600000
+      },
+      {
+        "date": "2026-07-06",
+        "weightKg": 86.86293885500001,
+        "entered": {
+          "value": 191.5,
+          "unit": "lb"
+        },
+        "createdAt": 1783341000000,
+        "updatedAt": 1783341000000
+      },
+      {
+        "date": "2026-07-07",
+        "weightKg": 86.99901656600001,
+        "entered": {
+          "value": 191.8,
+          "unit": "lb"
+        },
+        "createdAt": 1783427400000,
+        "updatedAt": 1783427400000
+      },
+      {
+        "date": "2026-07-08",
+        "weightKg": 86.86293885500001,
+        "entered": {
+          "value": 191.5,
+          "unit": "lb"
+        },
+        "createdAt": 1783513800000,
+        "updatedAt": 1783513800000
+      },
+      {
+        "date": "2026-07-10",
+        "weightKg": 86.86293885500001,
+        "entered": {
+          "value": 191.5,
+          "unit": "lb"
+        },
+        "createdAt": 1783686600000,
+        "updatedAt": 1783686600000
+      },
+      {
+        "date": "2026-07-11",
+        "weightKg": 86.99901656600001,
+        "entered": {
+          "value": 191.8,
+          "unit": "lb"
+        },
+        "createdAt": 1783773000000,
+        "updatedAt": 1783773000000
+      },
+      {
+        "date": "2026-07-12",
+        "weightKg": 86.86293885500001,
+        "entered": {
+          "value": 191.5,
+          "unit": "lb"
+        },
+        "createdAt": 1783859400000,
+        "updatedAt": 1783859400000
+      },
+      {
+        "date": "2026-07-13",
+        "weightKg": 86.99901656600001,
+        "entered": {
+          "value": 191.8,
+          "unit": "lb"
+        },
+        "createdAt": 1783945800000,
+        "updatedAt": 1783945800000
+      },
+      {
+        "date": "2026-07-14",
+        "weightKg": 86.86293885500001,
+        "entered": {
+          "value": 191.5,
+          "unit": "lb"
+        },
+        "createdAt": 1784032200000,
+        "updatedAt": 1784032200000
+      },
+      {
+        "date": "2026-07-15",
+        "weightKg": 86.99901656600001,
+        "entered": {
+          "value": 191.8,
+          "unit": "lb"
+        },
+        "createdAt": 1784118600000,
+        "updatedAt": 1784118600000
+      }
+    ],
+    "initiatives": [
+      {
+        "id": "56d67ffa-2c3a-4857-b221-e4f27244f50a",
+        "name": "Spring cut",
+        "startDate": "2026-03-01",
+        "endDate": "2026-05-31",
+        "goal": {
+          "targetWeightKg": 81.6466266,
+          "targetEntered": {
+            "value": 180,
+            "unit": "lb"
+          },
+          "targetDate": "2026-05-31"
+        },
+        "createdAt": 1772370000000,
+        "updatedAt": 1772370000000
+      },
+      {
+        "id": "98929ad8-a9c8-4a9f-90f2-f33885d10a2d",
+        "name": "Summer maintain",
+        "startDate": "2026-06-01",
+        "endDate": null,
+        "goal": {
+          "targetWeightKg": 80.73944186,
+          "targetEntered": {
+            "value": 178,
+            "unit": "lb"
+          }
+        },
+        "createdAt": 1780304400000,
+        "updatedAt": 1780304400000
+      }
+    ],
+    "settings": [
+      {
+        "id": "app",
+        "displayUnit": "lb",
+        "smoothing": "ema",
+        "chartMinSpanPct": 7,
+        "updatedAt": 1772370000000
+      }
+    ]
+  }
+}

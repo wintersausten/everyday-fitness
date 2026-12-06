@@ -1,0 +1,56 @@
+{
+  "app": "everyday-fitness",
+  "kind": "backup",
+  "formatVersion": 1,
+  "exportedAt": "2026-04-04T06:20:00.000Z",
+  "exportedBy": {
+    "build": "2026-07-15.fixture"
+  },
+  "about": "Everyday Fitness backup. Restore it in the app: Settings → Data → Restore from backup. weightKg is the canonical weight; 'entered' is exactly what was typed.",
+  "counts": {
+    "entries": 3,
+    "initiatives": 0,
+    "settings": 0
+  },
+  "checksum": {
+    "algorithm": "SHA-256",
+    "of": "canonical-json(data)",
+    "value": "c7b0a46ab5a2baa9506552a424c95786848f5ade5d423dc96f41329b272e4143"
+  },
+  "data": {
+    "entries": [
+      {
+        "date": "2026-04-01",
+        "weightKg": 84.2,
+        "entered": {
+          "value": 84.2,
+          "unit": "kg"
+        },
+        "createdAt": 1775024100000,
+        "updatedAt": 1775024100000
+      },
+      {
+        "date": "2026-04-02",
+        "weightKg": 84,
+        "entered": {
+          "value": 84,
+          "unit": "kg"
+        },
+        "createdAt": 1775110500000,
+        "updatedAt": 1775110500000
+      },
+      {
+        "date": "2026-04-04",
+        "weightKg": 83.7,
+        "entered": {
+          "value": 83.7,
+          "unit": "kg"
+        },
+        "createdAt": 1775283300000,
+        "updatedAt": 1775283300000
+      }
+    ],
+    "initiatives": [],
+    "settings": []
+  }
+}

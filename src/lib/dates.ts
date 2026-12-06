@@ -5,7 +5,7 @@ function pad2(n: number): string {
 }
 
 /** Format a Date as a local-day string using local getters — never toISOString(). */
-function formatLocalDay(date: Date): DayString {
+export function formatLocalDay(date: Date): DayString {
   return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`
 }
 

@@ -1,0 +1,62 @@
+{
+  "app": "everyday-fitness",
+  "kind": "backup",
+  "formatVersion": 1,
+  "exportedAt": "2026-01-06T07:05:00.000Z",
+  "exportedBy": {
+    "build": "2026-07-15.fixture"
+  },
+  "about": "Everyday Fitness backup. Restore it in the app: Settings → Data → Restore from backup. weightKg is the canonical weight; 'entered' is exactly what was typed.",
+  "counts": {
+    "entries": 2,
+    "initiatives": 1,
+    "settings": 1
+  },
+  "checksum": {
+    "algorithm": "SHA-256",
+    "of": "canonical-json(data)",
+    "value": "2dbc187783b24e46cff881713223b5b2e5a44f099bc1d5b66543a69a7290db66"
+  },
+  "data": {
+    "entries": [
+      {
+        "date": "2026-01-05",
+        "weightKg": 72.4,
+        "entered": {
+          "value": 72.4,
+          "unit": "kg"
+        },
+        "createdAt": 1767596400000,
+        "updatedAt": 1767596400000
+      },
+      {
+        "date": "2026-01-06",
+        "weightKg": 72.6,
+        "entered": {
+          "value": 72.6,
+          "unit": "kg"
+        },
+        "createdAt": 1767682800000,
+        "updatedAt": 1767682800000
+      }
+    ],
+    "initiatives": [
+      {
+        "id": "0e5f184b-91b1-4a8b-9c13-2c879fe578da",
+        "name": "Bulk",
+        "startDate": "2026-01-05",
+        "endDate": null,
+        "goal": null,
+        "createdAt": 1767607200000,
+        "updatedAt": 1767607200000
+      }
+    ],
+    "settings": [
+      {
+        "id": "app",
+        "displayUnit": "kg",
+        "updatedAt": 1767348000000
+      }
+    ]
+  }
+}

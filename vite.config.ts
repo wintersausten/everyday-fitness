@@ -1,9 +1,24 @@
+import { execSync } from 'node:child_process'
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
+/** Diagnostic stamp written into backup files ("exportedBy.build"). No logic reads it. */
+function buildId(): string {
+  const date = new Date().toISOString().slice(0, 10)
+  try {
+    const sha = execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] })
+    return `${date}.${sha.toString().trim()}`
+  } catch {
+    return date
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
+  define: {
+    __BUILD_ID__: JSON.stringify(buildId()),
+  },
   plugins: [
     react(),
     VitePWA({
