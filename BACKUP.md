@@ -1,8 +1,7 @@
 # Backup, Restore & CSV Export — Design
 
-**Status:** scope agreed (§1). The decisions in §14 are still open; they've been
-revised to match the scope. Once accepted, this replaces SPEC.md §6 and slice 7
-of the build order.
+**Status:** accepted. Scope in §1, decisions in §14. This replaces SPEC.md §6
+and slice 7 of the build order.
 
 Export by itself is read-only. It can't corrupt the database. Data gets lost
 around it: a backup that looks fine but can't be restored, a restore that
@@ -119,7 +118,9 @@ the newer one wins, so their recent weights would replace yours.
 - The preview lists every entry that would change, with old and new values
   ("Nov 28: 181.6 → 142.0 lb"). A wrong file is obvious before anything is
   written.
-- Undo (§9) reverts it afterwards.
+- Whenever a restore would change values on this device, the preview offers
+  **Back up this device first**. Recovering from a wrong restore is then
+  Delete all → restore that backup. There's no one-tap undo yet (§9).
 
 ---
 
@@ -128,8 +129,8 @@ the newer one wins, so their recent weights would replace yours.
 | # | Failure | Where it bites | Mitigation |
 |---|---|---|---|
 | 1 | User never backs up, then loses the device or the browser clears storage | Always | "Last backup" status, storage-protection status, optional reminders (§10.4, §14-F) |
-| 2 | Restore overwrites good data with older or bad data | Restore | Newer-wins merge, preview before write, undo journal (§7–§9) |
-| 3 | Wrong file restored (someone else's backup) | Restore | Preview lists every value that would change; undo (§1.5, §12.2, §9) |
+| 2 | Restore overwrites good data with older or bad data | Restore | Newer-wins merge, preview before write (§7, §8) |
+| 3 | Wrong file restored (someone else's backup) | Restore | Preview lists every value that would change and offers "Back up this device first" (§1.5, §12.2) |
 | 4 | Backup looks fine but can't be restored, or restores with data missing | Found only when needed | Every export is self-verified through the real importer (§6.3) |
 | 5 | App update makes old backups unreadable | Years later | Frozen fixture per format version, upgrade chain (§5) |
 | 6 | Restore half-applied (crash, quota, tab closed) | Restore | Single IndexedDB transaction (§7.4) |
@@ -161,7 +162,7 @@ Each of these is a promise to the user, and each one has a test (§18).
 | I5 | An import is atomic: either all planned changes land or none do. |
 | I6 | An import never replaces a record with an older version of itself, unless the user explicitly chose the backup's settings (§8.3). |
 | I7 | An import never deletes anything. |
-| I8 | An import can be undone, and the undo never overwrites edits made after the import. |
+| I8 | *Reserved for undo, which is deferred (§9).* |
 | I9 | Importing the same file twice is a no-op the second time (idempotent). |
 | I10 | A Dexie table can't be left out of backups by accident: each one is either backed up or explicitly excluded. |
 | I11 | Data leaves the device only through the user's explicit save or share action. No network. |
@@ -296,17 +297,20 @@ DB), the sheet lists them and offers **"Save anyway"**. A backup missing two
 broken records is better than no backup.
 
 ### 6.4 Deliver and record
-See §10. On success, write `lastExport = { at, method, counts, confirmed }` to the
-device-local `meta` table. `confirmed` is true only when the platform reports
-that the file was written (save picker) or handed off (share).
+See §10. On success, write `lastBackup = { at, method, confirmed }` to
+localStorage (`everyday-fitness:lastBackup:v1`), the same pattern as the welcome
+flag. It's device state, not weight data, and keeping it out of IndexedDB means
+no schema change. `confirmed` is true only when the platform reports that the
+file was written (save picker) or handed off (share). "Entries changed since"
+is computed live: entries whose `updatedAt` is later than `at`.
 
 ---
 
 ## 7. Import pipeline
 
 ```
-pick ─► read ─► parse ─► upgrade ─► validate ─► plan ─► PREVIEW ─► commit(+journal) ─► report(+undo)
-        └─────── pure, no DB writes, any failure stops here ────────┘   one rw tx
+pick ─► read ─► parse ─► upgrade ─► validate ─► plan ─► PREVIEW ─► commit ─► report
+        └─────── pure, no DB writes, any failure stops here ────────┘  one rw tx
 ```
 
 ### 7.1 Read
@@ -344,7 +348,7 @@ Three kinds of outcome:
 
 ### 7.4 Preview → commit
 The preview shows the plan (§12.2). On confirm, **one `rw` transaction** over all
-backed-up tables plus the journal:
+backed-up tables:
 1. Re-read the local records and **recompute the plan** with the same choices
    (synchronously).
 2. Compare its fingerprint (the sorted `table:key:action` list) with the
@@ -352,8 +356,6 @@ backed-up tables plus the journal:
    were reviewing", and show the new preview. Another tab could have written in
    between.
 3. `bulkPut` the inserts and updates.
-4. Write the undo journal entry (§9) **in the same transaction**, so the changes
-   and their undo record either both exist or neither does.
 
 Any throw, including `QuotaExceededError`, aborts the whole transaction.
 IndexedDB rolls back, nothing is written, and the user sees the reason.
@@ -430,44 +432,29 @@ So when the two settings records differ in content (ignoring `updatedAt`), the
 preview shows both and offers **Keep this device's / Use the backup's**,
 preselected by newer-wins. "Use the backup's" writes the backup's record as-is,
 including its `updatedAt`, so restoring the same file again is a no-op (I9). The
-choice is an input to the plan, so it's part of the fingerprint and the journal.
+choice is an input to the plan, so it's part of the fingerprint.
 
 ---
 
-## 9. Undo journal
+## 9. Undo (deferred)
 
-Every import writes an `importJournal` row in the same transaction:
+**Not in the first release** (decision §14-B). It needs IndexedDB tables, which
+means the app's first Dexie schema migration, and that risk isn't worth taking
+to ship this feature. Until then, the guards are the preview (every value that
+would change is listed), newer-wins, and the preview's **Back up this device
+first** button.
 
-```ts
-interface ImportJournal {
-  id: string                 // uuid
-  importedAt: number
-  source: { fileName: string; exportedAt: string | null; formatVersion: number;
-            integrity: 'verified' | 'mismatch' | 'absent' }
-  summary: PlanSummary
-  changes: { table: string; key: string; before: object | null; after: object }[]
-  undoneAt: number | null
-}
-```
-
-**Undo** runs in one `rw` transaction. For each change: if the current record is
-still canonically equal to `after`, restore `before` (or delete the record if
-`before` is null). Otherwise **leave it alone**: the user edited or deleted it
-after the import. Restored initiatives go through the same overlap check, and
-anything that would now overlap is left alone and reported. Result: "Reverted
-214 entries. 2 entries edited since the restore were kept as they are."
-
-This rule ("revert only what's untouched") is what makes undo safe weeks later
-and after a second restore. Without it, undo is either unsafe or needs an
-expiry. Retention: the last 3 journals; the UI offers undo for the most recent
-one only. Size: about 200 bytes per changed record, so a full restore of 10
-years is about 0.7 MB, and about 2 MB with 3 journals kept.
-
-In scope, undo mainly covers the wrong-file case (§1.5) and a restore the user
-regrets. See decision §14-B.
-
-**Delete all data clears the journals too.** They contain copies of health
-data, and someone deleting everything means everything.
+The design is kept here so adding it later changes nothing else:
+- Dexie `version(2)` adds `importJournal: 'id, importedAt'`, with the usual
+  migration test and a `versionchange` handler so a stale tab reloads.
+- `commit` writes one journal row **in the same transaction** as the import:
+  the source file, the summary, and per change `{ table, key, before, after }`.
+- Undo runs in one `rw` transaction and only reverts records that are still
+  canonically equal to `after`. Anything edited or deleted since is left alone
+  and reported. Restored initiatives get the overlap check.
+- Keep the last 3 journals. Delete all clears them, because they contain copies
+  of health data.
+- The journal table goes in `DEVICE_LOCAL` (§13.1), not in backups.
 
 ---
 
@@ -508,6 +495,8 @@ to do it on real hardware.**
 - "Storage: protected" or "Your browser may clear this data. Back up regularly."
   This reads `navigator.storage.persisted()`.
 - Delete all's typed-confirmation dialog gets a **"Back up first"** button.
+  Delete all also clears the "Last backup" marker. Delete all itself is SPEC
+  slice 8 and doesn't exist yet; both land with it.
 - Whether to add proactive reminders outside Settings is decision §14-F.
 
 ---
@@ -536,7 +525,6 @@ SPEC §6.1 stands, with these specifics (stories S6, S7):
 Back up                          → Back up sheet (§10.1)
 Restore from backup              → file picker → preview
 Export spreadsheet (CSV)
-Undo last restore (Dec 5, 6:04 PM)   [only while undoable]
 Last backup: 23 days ago · 12 entries changed since
 Storage: protected ✓
 Backups move your data to another device. They don't keep two devices in sync.
@@ -554,25 +542,28 @@ Settings     This device: lb · 7d avg      Backup: kg · EMA
              (•) Keep this device's   ( ) Use the backup's
 ⚠ 2 records can't be restored  [details]
 ⚠ This file was changed after it was exported  [ ] Restore anyway
-Nothing on this device will be removed.
+Nothing on this device will be removed.        [Back up this device first]
                                    [Cancel]  [Restore 16 changes]
 ```
 - The changed-values list is the main guard against restoring the wrong file
   (§1.5). It shows each date with the old and new value, with no thresholds or
   guessing.
 - The Settings line only appears when the two records differ (§8.3).
+- **Back up this device first** appears only when the restore would change
+  something already on this device (updated entries or initiatives, or the
+  backup's settings chosen). A restore that only adds can't lose anything.
 - When there's nothing to do: "This device already has everything in this
   backup." No Restore button.
 
 ### 12.3 After restoring
-"Restored 16 changes." with **[Undo]**. Same counts as the preview.
+"Restored 16 changes." Same counts as the preview.
 
 ---
 
 ## 13. Extensibility
 
 ### 13.1 Table registry
-One descriptor per backed-up table drives export, validation, planning, and undo:
+One descriptor per backed-up table drives export, validation, and planning:
 
 ```ts
 interface BackedUpTable<T> {
@@ -584,9 +575,8 @@ interface BackedUpTable<T> {
   constraint?(candidate: T, accepted: T[]): T | undefined   // overlap (initiatives)
 }
 export const BACKED_UP = [entriesTable, initiativesTable, settingsTable]
-export const DEVICE_LOCAL = {
-  importJournal: 'undo data for this device only',
-  meta: 'device-local state (lastExport)',
+export const DEVICE_LOCAL: Record<string, string> = {
+  // none yet; importJournal joins when undo ships (§9)
 }
 ```
 A **completeness test** checks that `db.tables` equals `BACKED_UP ∪ DEVICE_LOCAL`
@@ -605,8 +595,7 @@ build.
   `entry:2026-07-12`) so restoring an old file twice stays idempotent (I9).
 - **Another import source** (scenario 8, CSV from another tracker app): write a
   parser that produces the same in-memory `IncomingData`. Validate → plan →
-  preview → commit → journal → undo are all reused, so every source gets every
-  guarantee.
+  preview → commit are all reused, so every source gets every guarantee.
 - **Binary data** (progress photos): JSON can't carry it efficiently, so add a
   new container (zip with `backup.json` plus `blobs/`). The importer tells them
   apart by the first bytes (`PK\x03\x04` vs `{`). JSON v1 stays importable.
@@ -618,80 +607,16 @@ build.
 
 ---
 
-## 14. Decisions that need your call
+## 14. Decision record
 
-Facts are in the "cost" columns. The **Recommendation** lines are my opinion.
-Each decision notes where it matters within the agreed scope (§1.3).
-
-### A. Initiative conflicts: block the whole restore, or not?
-**When it happens in scope:** the user creates an initiative on the new device
-before restoring (S2/S3). Otherwise only in unsupported scenario 5.
-
-| Option | Benefit | Cost |
-|---|---|---|
-| A1 (SPEC): any overlap rejects the entire restore | The timeline is never silently reconciled | One initiative created before restoring blocks every weigh-in from coming back, until the user edits dates and tries again |
-| A2: local initiative wins, the incoming one is skipped and listed in the preview; entries always restore | Weigh-ins always restore. Nothing local is ever lost. | A skipped initiative only shows up in the preview and report. To get the backup's version, delete the local one and restore again (idempotent, so that's safe). |
-
-**Recommendation: A2.** Initiatives are metadata. Entries are the irreplaceable
-part. Lower stakes than it first looked, but A1 fails exactly in the core
-restore scenario.
-
-### B. Undo journal: adds the first schema migration
-**What it protects against in scope:** mainly restoring the wrong file (§1.5)
-and a restore the user regrets. In S2/S3 the device is empty or nearly empty,
-and in S4 the user restores their own latest backup, so undo is rarely needed
-there.
-
-| Option | Benefit | Cost |
-|---|---|---|
-| B1: undo journal in IndexedDB (Dexie v2 adds `importJournal` and `meta` tables) | Every restore is reversible with one tap, and undo never clobbers later edits | The first schema version bump. Additive and low-risk, but needs a migration test plus `versionchange` handling so a stale tab reloads instead of failing writes. About 2 MB worst case. |
-| B2: auto-save a backup before each restore | No schema change | Unreliable on iOS installed (§2 #7), clutters Downloads, and getting back takes manual steps |
-| B3: nothing; rely on the preview plus newer-wins | Simplest | After a wrong restore, the only way back is Delete all → restore your own backup, which only works if you have one |
-
-**Recommendation: B1, but it's the most cuttable piece.** If you want a smaller
-first version, ship restore without undo and add the journal as the next slice.
-Nothing else in the design changes; restores made before it simply have no undo.
-`meta` (for "Last backup") would still need its own small Dexie bump in that
-case.
-
-### C. How strict is format versioning?
-| Option | Benefit | Cost |
-|---|---|---|
-| C1: bump `formatVersion` on **any** field change; an older app **refuses** newer files | An older app can never silently drop data it doesn't understand | Every new field means a version bump, an upgrade step, and a fixture (my estimate: about 15 minutes each). A user on a stale app is told to reload. |
-| C2: bump only on breaking changes; an older app imports what it understands | Fewer version bumps | **Silent data loss** when a stale or offline device restores a newer backup. That's the S3 case where the old laptop's app hasn't updated yet. |
-
-**Recommendation: C1.**
-
-### D. Damaged records inside an otherwise good file
-| Option | Benefit | Cost |
-|---|---|---|
-| D1: skip the invalid records, list them in the preview, restore the rest | One bad record doesn't block 2,999 good ones | A partial restore, but visible and acknowledged |
-| D2: reject the whole file | Never a partial restore | One damaged record makes the backup unusable until fixed by hand. In S2 that backup may be all the user has. |
-
-**Recommendation: D1.** Related and smaller: on a checksum mismatch, **warn and
-require a confirmation; don't block.** Blocking would make every hand-edited
-file unrestorable.
-
-### E. Merge only, no tombstones, so deletions can come back
-Merge never deletes (I7) and doesn't track deletions. **If you delete an entry
-and later restore an older backup that still has it, it comes back.** Making
-deletions stick needs tombstones: soft-delete rows that every query filters and
-that grow without bound. That changes every delete path in the app.
-- **Within scope this is mostly a feature: S4 depends on it.** It only
-  misbehaves in scenario 5, which isn't supported.
-- There's no "Replace" mode. "Make this device match this backup exactly" =
-  Delete all → Restore. That works with the planned features, and the Delete all
-  dialog offers to back up first.
-
-**Recommendation: accept this.**
-
-### F. Scope: backup reminders in this slice?
-"Last backup" and the storage status in Settings (§10.4) cost almost nothing and
-are in the design either way (S1 needs them). The open question is a
-**proactive nudge**, e.g. a dismissible banner on the Log screen after 30+ days
-and 7+ changed entries since the last backup. Failure #1 in §2 is the most
-likely way anyone loses data in this app, and only a nudge addresses it.
-**Recommendation: include it, minimal, in the same slice.**
+| | Question | Decided | Why | Revisit if |
+|---|---|---|---|---|
+| A | Initiative conflicts during a restore | **Entries always restore.** A conflicting initiative from the backup is skipped and listed; this device's is kept. (Deviates from SPEC, which rejected the whole import.) | One initiative created before restoring (S2) mustn't block every weigh-in from coming back. Initiatives are metadata. | Users need the backup's version often enough that "delete local, restore again" is a burden |
+| B | Undo for restores | **None for now.** | Undo needs the app's first Dexie migration; not worth that risk to ship. The preview's changed-values list, newer-wins, and "Back up this device first" cover the main risk (wrong file). | Wrong-file or regretted restores show up in practice. Design kept in §9. |
+| C | Format versioning | **Strict.** Bump `formatVersion` on any field change; an older app refuses newer files. | A stale or offline device (the S3 old laptop) must never silently drop fields. | — |
+| D | Damaged records | **Skip and list**, restore the rest. A checksum mismatch warns and needs a confirmation, but doesn't block. | In S2 the damaged backup may be all the user has. | — |
+| E | Deletions | **Merge only. No tombstones, no Replace mode.** A deleted entry comes back if an older backup still has it. | S4 depends on it. It only misbehaves in unsupported scenario 5. "Match a backup exactly" = Delete all → Restore. | Sync ever comes into scope |
+| F | Backup reminders | **Included, minimal:** a dismissible banner after 30+ days and 7+ changed entries since the last backup. | Never backing up is the likeliest way to lose data (§2 #1). | — |
 
 ---
 
@@ -704,8 +629,8 @@ likely way anyone loses data in this app, and only a nudge addresses it.
   dependency in the bundle.
 - **Settings merge wholesale**: newer wins by default, and the preview offers the
   backup's version whenever they differ (§8.3). No per-field merge.
-- **Backups exclude device-local tables** (journal, meta). Restoring on a new
-  phone mustn't claim that phone was ever backed up.
+- **"Last backup" is device-local** (localStorage) and never in backups.
+  Restoring on a new phone mustn't claim that phone was ever backed up.
 - **User-facing words are Back up / Restore**, not Export / Import JSON. It sets
   the right expectation: a backup, not sync.
 
@@ -731,22 +656,22 @@ src/backup/
   export.ts      serialize + self-verify → PreparedBackup
   parse.ts       bytes → IncomingData | FileError (size, UTF-8, JSON, envelope, checksum, upgrade, validate)
   plan.ts        PURE: (local, incoming, choices) → ImportPlan
-  commit.ts      rw transaction: re-plan, fingerprint check, write, journal
-  undo.ts        journal-based revert
+  commit.ts      rw transaction: re-plan, fingerprint check, write
+  lastBackup.ts  device-local "Last backup" marker (localStorage)
   csv.ts
 src/lib/files.ts       saveFile (picker / share / anchor), pickFile
 src/components/BackupSheet.tsx, RestorePreview.tsx
 ```
 `src/db/*` repositories stay the only writers for normal app flows.
-`backup/commit.ts` and `undo.ts` are the only other modules that write, and
-only through registry-described tables.
+`backup/commit.ts` is the only other module that writes, and only through
+registry-described tables.
 
 ## 18. Test plan
 | Test | Guards |
 |---|---|
 | Merge matrix: every row of §8.1 × each table | I6, I7 |
 | Initiative conflicts: duplicate, update-overlap, insert-overlap, two ongoing, overlaps inside the backup itself, update-makes-room ordering | §8.2 |
-| Settings choice: preselected by newer-wins; "use the backup's" is in the fingerprint and journal; restoring the same file again is a no-op | §8.3, I9 |
+| Settings choice: preselected by newer-wins; "use the backup's" is in the fingerprint; restoring the same file again is a no-op | §8.3, I9 |
 | S2 shape: restore into a device with only today's entry and a toggled unit → today kept, settings choice offered, everything else inserted | S2 |
 | S4 shape: delete an entry, edit another, restore the earlier backup → deleted one returns, edited one kept | S4 |
 | Plan lists old and new values for every update | §1.5 |
@@ -757,32 +682,27 @@ only through registry-described tables.
 | Idempotency: second import is all `unchanged`, zero writes | I9 |
 | Atomicity: fault injected mid-commit → DB byte-identical to before | I5 |
 | Fingerprint: DB changed between preview and commit → abort | I4 |
-| Undo: import → undo → DB equals pre-import; import → edit one → undo keeps the edit; undo vs. a new overlapping initiative | I8 |
 | Corruption: truncated JSON, BOM, invalid UTF-8, wrong app, checksum mismatch or absent, impossible dates, `null` weights, duplicate keys | §7 |
 | Completeness: `db.tables` = `BACKED_UP ∪ DEVICE_LOCAL` | I10 |
-| Dexie v1 → v2 migration: seeded v1 data survives untouched | CLAUDE.md rule |
+| Delete all clears the "Last backup" marker | §10.4 |
 | Export never writes user tables | I1 |
 | CSV: display unit, verbatim entered values, `.` decimal, CRLF, header | S6 |
 | Manual: stories on the §10.3 device matrix, `build && preview` | §1.4, §10 |
 
 ## 19. Build order
+No Dexie schema change in any step.
 1. **Pure core**: canonical JSON and checksum, validators, registry, `plan`
    (including the settings choice and the changed-values list), upgrade
    scaffolding. Merge-matrix and S2/S4-shape tests. No UI, no DB writes.
-2. **Export**: snapshot, serialize, self-verify, CSV. Freeze the v1 fixtures
-   from real export output. Round-trip tests.
-3. **Dexie v2** (`importJournal`, `meta`), migration test, `versionchange`
-   reload.
-4. **Import**: parse, commit with fingerprint, journal, undo. Atomicity,
-   idempotency, and undo tests.
-5. **UI**: Data section, Back up sheet, restore preview, report with undo,
-   status lines, "Back up first" in Delete all.
+2. **Export**: snapshot, serialize, self-verify, CSV, "Last backup" marker.
+   Freeze the v1 fixtures from real export output. Round-trip tests.
+3. **Import**: parse, commit with fingerprint. Atomicity and idempotency tests.
+4. **UI**: Data section, Back up sheet, restore preview with "Back up this
+   device first", report, status lines. ("Back up first" in Delete all lands
+   with SPEC slice 8.)
+5. **Reminder nudge** (§14-F).
 6. **Stories on real devices** (§1.4 on the §10.3 matrix) against a production
    build.
-7. **Reminder nudge**, if §14-F is accepted.
-
-If §14-B is cut, step 3 shrinks to `meta` only, and the journal and undo parts
-of steps 4–5 move to a follow-up slice.
 
 ## 20. Changes vs SPEC §6
 | SPEC §6 | This design |
@@ -795,7 +715,7 @@ of steps 4–5 move to a follow-up slice.
 | Any initiative overlap rejects the whole import | Entries always restore; conflicting incoming initiatives are skipped and listed (§14-A) |
 | Settings: newer `updatedAt` wins silently | Newer wins by default; the preview offers the backup's when they differ (§8.3) |
 | Merge, no preview specified | Pure plan → preview (including every changed value) → fingerprinted commit |
-| No undo | Journal-based undo (§14-B, needs Dexie v2) |
+| No undo | Still no undo (deferred, §9); the preview offers "Back up this device first" |
 | Invalid records unspecified | Skipped and listed (§14-D) |
 | Export unverified | Every export self-verified through the importer |
 | Download only | Save picker / share sheet / download, feature-detected; iOS-installed special case |

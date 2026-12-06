@@ -30,9 +30,9 @@ restated in full here.
 | All-data chart | Subtle chapter shading per initiative span with name labels; goal lines render only in that initiative's scope |
 | Navigation | 4 bottom tabs: Log `/`, Dashboard `/dashboard`, History `/history`, Settings `/settings` |
 | Edit/delete | History list (tap → edit/delete) and Log-screen date picker (prefill + overwrite); deletes confirmed or undoable |
-| CSV export | Entries only, in current display unit: `date,weight,unit`. Lossy by design, export-only |
-| JSON backup | Full snapshot: schema version, entries, initiatives, settings. The real durability path |
-| JSON import | Merge; same-key conflicts resolved by newer `updatedAt`. No CSV import in v1 |
+| CSV export | Entries only, in current display unit: `date,weight,unit`. Lossy by design, export-only, labeled "not a backup" |
+| Back up | Full JSON snapshot (entries, initiatives, settings) in a versioned format, self-verified before saving. The real durability path. See BACKUP.md |
+| Restore from backup | Merge: newer `updatedAt` wins, never deletes, previewed before writing, atomic. No CSV import in v1. See BACKUP.md |
 | Danger zone | Settings offers per-initiative delete (entries untouched), and Delete-all-data behind typed confirmation |
 | First run | No wizard. Log works immediately (lb default + inline toggle); Dashboard/History show empty states pointing to Log |
 | PWA updates | Silent auto-update (`registerType: 'autoUpdate'`), no update UI |
@@ -43,10 +43,12 @@ restated in full here.
 - Body-fat % or other measurements (schema is ready for additive fields)
 - Goal progress %, projected goal date, required pace
 - Reminders / notifications
-- Sync of any kind, multi-device conflict resolution beyond backup-merge
+- Sync of any kind. Backups move data between devices, one device at a time
+  (BACKUP.md §1.5)
 - Chart pan/zoom; tapping chart points to edit
 - Multiple weigh-ins per day
-- Overlapping initiatives (never creatable in UI; imports that would produce overlap are rejected)
+- Overlapping initiatives (never creatable in UI; a restore skips any backup
+  initiative that would overlap and lists it)
 - Theming beyond respecting `prefers-color-scheme`
 - i18n
 
@@ -190,9 +192,8 @@ src/
     units.ts               // §3.4
     smoothing.ts           // smooth(points, mode): ma7 | ema | off
     stats.ts               // scopeStats(points, smoothed): headline, change, rate
-    csv.ts                 // toCsv(entries, unit)
-    backup.ts              // serializeBackup(), mergeBackup(parsed) — §6
-    files.ts               // downloadBlob(name, blob), pickJsonFile()
+    files.ts               // saveFile (picker / share / download), pickFile
+  backup/                  // backup, restore, CSV — layout in BACKUP.md §17
   components/
     TabBar.tsx
     WeightInput.tsx        // big numeric field, unit-aware, 0.1 step
@@ -213,7 +214,7 @@ src/
     SettingsScreen.tsx     // '/settings'
 tests/                     // Vitest + fake-indexeddb + @testing-library/react
   dates.test.ts  units.test.ts  smoothing.test.ts  stats.test.ts
-  entries.test.ts  initiatives.test.ts  backup-merge.test.ts
+  entries.test.ts  initiatives.test.ts  backup-*.test.ts
   migrations.test.ts       // old-shape seed → upgrade → assert (grows per version)
 ```
 
@@ -282,9 +283,11 @@ code that writes to Dexie and the only code that sets `updatedAt`.
     and optional target date. Both clearable.
   - Deleting an initiative confirms and states explicitly: "Your entries are not
     deleted."
-- **Data**: Export CSV, Export JSON backup, Import JSON backup (§6).
+- **Data**: Back up, Restore from backup, Export spreadsheet (CSV), plus "Last
+  backup" and storage status (§6, BACKUP.md §12).
 - **Danger zone**: Delete all data — requires typing `DELETE` to confirm; clears all
-  three tables in one transaction.
+  three tables in one transaction. The dialog offers "Back up first", and Delete
+  all also clears the "Last backup" marker (BACKUP.md §10.4).
 
 ### 5.5 PWA
 
@@ -296,53 +299,20 @@ code that writes to Dexie and the only code that sets `updatedAt`.
 
 ---
 
-## 6. Export / import formats
+## 6. Backup, restore & CSV export
 
-### 6.1 CSV (export only)
+Designed in full in **BACKUP.md**: user stories and scope, file format, the
+merge rules, failure handling, and tests. Summary:
 
-```
-date,weight,unit
-2026-07-12,181.6,lb
-```
-
-One row per entry, ordered by date, weight converted to the **current display unit**
-at export time, rounded to 0.1. Deliberately lossy: no initiatives, settings, or
-metadata. Filename: `everyday-fitness-YYYY-MM-DD.csv`.
-
-### 6.2 JSON backup (full fidelity)
-
-```json
-{
-  "app": "everyday-fitness",
-  "schemaVersion": 1,
-  "exportedAt": "2026-07-12T18:04:00.000Z",
-  "entries": [ /* full Entry objects, canonical kg + entered + timestamps */ ],
-  "initiatives": [ /* full Initiative objects */ ],
-  "settings": { /* Settings object */ }
-}
-```
-
-Filename: `everyday-fitness-backup-YYYY-MM-DD.json`.
-
-### 6.3 Import (JSON only)
-
-1. Parse and validate: `app` matches, `schemaVersion ≤` current (newer → refuse with
-   a clear message telling the user to update the app first).
-2. If `schemaVersion <` current, run the same upgrade transforms the Dexie
-   migrations define (shared functions) before merging.
-3. **Merge inside a single Dexie transaction**:
-   - Entries keyed by `date`, initiatives by `id`, settings as one record: absent
-     keys are inserted; when both sides have a key, the record with the newer
-     `updatedAt` wins wholesale.
-4. **Overlap check before writing**: compute the would-be merged initiative set in
-   memory and validate it with the same `validateNoOverlap` rule the UI uses (an
-   ongoing initiative occupies `[start, ∞)`). If any two initiatives would overlap,
-   the entire import is rejected — nothing is written — with an error naming the
-   conflicting initiatives and their date ranges (e.g. "‘Cut 2026’ (2026-01-05 →
-   ongoing) overlaps ‘Spring cut’ (2026-03-01 → 2026-05-31). Fix dates on one
-   device, re-export, and import again."). Entries are not imported either: a
-   backup restores atomically or not at all.
-5. Completion reports counts: "Imported: 214 entries (12 updated), 3 initiatives."
+- **Back up** saves a self-verified JSON file (`everyday-fitness-backup-YYYY-MM-DD-HHmm.json`)
+  in a versioned format (`formatVersion`, independent of the Dexie version).
+  Every format version ever shipped stays importable.
+- **Restore from backup** merges: newer `updatedAt` wins per record, nothing is
+  ever deleted, and the user sees a preview of every change before one
+  atomic write. A conflicting initiative from the backup is skipped and listed;
+  entries always restore. No undo in v1 (BACKUP.md §9).
+- **Export spreadsheet (CSV)**: `date,weight,unit`, current display unit,
+  sorted by date. Export-only and labeled as not a backup.
 
 ---
 
@@ -366,10 +336,8 @@ app is usable at every step.
 6. **Initiatives.** CRUD + overlap validation + end-current prompt in Settings;
    scope switcher; scoped queries; goal `ReferenceLine`s; chapter shading on
    All data. This completes the core feature.
-7. **Export / import.** CSV export, JSON backup, JSON merge-import with the
-   `updatedAt` rule; `backup-merge.test.ts` covering both-sides-newer cases and
-   rejection (with no partial writes) when a merge would produce overlapping
-   initiatives.
+7. **Backup, restore & CSV.** Built in the steps of BACKUP.md §19. No Dexie
+   schema change.
 8. **Danger zone & polish.** Delete-all with typed confirm, empty states audited,
    `migrations.test.ts` harness in place for the future, final PWA pass.
 
@@ -391,10 +359,10 @@ browser profile (empty IndexedDB).
 5. **Initiative**: create "Cut" starting before the earliest entry, ongoing, with a
    target weight → dashboard auto-scopes to it; dotted goal line renders. Switch to
    All data → chapter shading band labeled "Cut", no goal line. Switch back.
-6. **Export**: download CSV → 4 rows in display unit. Download JSON backup → contains
+6. **Export**: export the CSV → 4 rows in display unit. Back up → the file contains
    entries with both `weightKg` and `entered`, the initiative, and settings.
 7. **Destroy & restore**: Danger zone → type DELETE → app returns to first-run empty
-   states. Import the JSON backup → all 4 entries, the initiative, its goal, and the
+   states. Restore from the backup → all 4 entries, the initiative, its goal, and the
    unit preference are back; dashboard renders identically to step 5.
 8. **Offline**: kill the preview server (or DevTools offline) → reload → app loads,
    data intact, logging still works.
