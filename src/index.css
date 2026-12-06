@@ -1141,9 +1141,15 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.restore-changes li > :first-child {
+  flex: none;
+  white-space: nowrap;
+}
+
 .restore-values {
   color: var(--text-h);
-  white-space: nowrap;
+  text-align: right;
+  overflow-wrap: anywhere;
 }
 
 .restore-notes {
