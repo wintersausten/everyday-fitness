@@ -88,10 +88,21 @@ function updatedAtOf(record: unknown): number {
   return typeof v === 'number' ? v : 0
 }
 
+/** Blob bytes; FileReader where Blob.arrayBuffer is missing (Safari < 14, jsdom). */
+function readBytes(file: Blob): Promise<Uint8Array> {
+  if (typeof file.arrayBuffer === 'function') return file.arrayBuffer().then((b) => new Uint8Array(b))
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(new Uint8Array(reader.result as ArrayBuffer))
+    reader.onerror = () => reject(reader.error ?? new Error('Could not read the file'))
+    reader.readAsArrayBuffer(file)
+  })
+}
+
 /** Read a picked file. Oversized files are refused before any bytes are read. */
 export async function readBackupFile(file: File): Promise<ParseResult> {
   if (file.size > MAX_BACKUP_BYTES) return fail('too-large')
-  return parseBackupBytes(new Uint8Array(await file.arrayBuffer()), file.name)
+  return parseBackupBytes(await readBytes(file), file.name)
 }
 
 export function parseBackupBytes(bytes: Uint8Array, fileName: string): ParseResult {

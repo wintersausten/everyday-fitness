@@ -55,3 +55,8 @@ export function entriesInRange(from: DayString, to: DayString): Promise<Entry[]>
 export function countEntries(): Promise<number> {
   return db.entries.count()
 }
+
+/** Entries written after `since` (epoch ms): "changed since your last backup". */
+export function countEntriesChangedSince(since: number): Promise<number> {
+  return db.entries.filter((e) => (e.updatedAt ?? 0) > since).count()
+}

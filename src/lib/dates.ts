@@ -52,3 +52,11 @@ export function spanDays(from: DayString, to: DayString): number {
   const MS_PER_DAY = 86_400_000
   return (Date.UTC(ty, tm - 1, td) - Date.UTC(fy, fm - 1, fd)) / MS_PER_DAY
 }
+
+/** "today", "yesterday", "3 days ago" — calendar days, not 24-hour periods. */
+export function daysAgoLabel(day: DayString, today: DayString = todayLocal()): string {
+  const n = spanDays(day, today)
+  if (n <= 0) return 'today' // a clock set back reads as today rather than "in 2 days"
+  if (n === 1) return 'yesterday'
+  return `${n} days ago`
+}

@@ -1,5 +1,5 @@
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
-import { addDays, spanDays, todayLocal } from '../src/lib/dates.ts'
+import { addDays, daysAgoLabel, spanDays, todayLocal } from '../src/lib/dates.ts'
 
 // TZ must be set before any Date is constructed so DST cases are exercised
 // in a zone that observes it (US Eastern: spring-forward 2026-03-08,
@@ -69,5 +69,14 @@ describe('spanDays', () => {
   it('is exact across DST transitions', () => {
     expect(spanDays('2026-03-07', '2026-03-09')).toBe(2)
     expect(spanDays('2026-10-31', '2026-11-02')).toBe(2)
+  })
+})
+
+describe('daysAgoLabel', () => {
+  it('counts calendar days back from today', () => {
+    expect(daysAgoLabel('2026-07-12', '2026-07-12')).toBe('today')
+    expect(daysAgoLabel('2026-07-11', '2026-07-12')).toBe('yesterday')
+    expect(daysAgoLabel('2026-06-19', '2026-07-12')).toBe('23 days ago')
+    expect(daysAgoLabel('2026-07-14', '2026-07-12')).toBe('today')
   })
 })
